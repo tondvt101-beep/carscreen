@@ -33,12 +33,13 @@
  *   ปิดหน้าต่างนั้นแล้วกลับมาหน้านี้ หน้านี้พากลับหน้าปุ่มเอง (ดูสถานะ ออก → กลับ ด้านล่าง)
  * - ใน Safari: replace = ไม่เก็บหน้านี้ในประวัติ กด ย้อนกลับ จาก YouTube แล้วกลับถึงหน้าปุ่ม
  * ยังไม่ได้ยืนยันบน iPhone จริง (ทดสอบแบบจำลองเท่านั้น)
+ * ?noapp=1 = YouTube เขียนไว้ในไฟล์ลิงก์เปิดแอปของตัวเอง (app-site-association.cdn-apple.com/a/v1/www.youtube.com) ว่าลิงก์ที่มี noapp ไม่ต้องเปิดแอป
  * ปลายทางกำหนดตายตัวในรายการนี้เท่านั้น (ไม่รับที่อยู่อื่นจากลิงก์ กันคนใช้หน้านี้พาไปเว็บแปลกปลอม)
  */
 (function () {
   var SITES = {
-    youtube: { name: 'YouTube', url: 'https://www.youtube.com/' },
-    login: { name: 'หน้าล็อกอิน YouTube', url: 'https://accounts.google.com/ServiceLogin?service=youtube&hl=th&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26hl%3Dth%26next%3D%252F' }
+    youtube: { name: 'YouTube', url: 'https://www.youtube.com/?noapp=1' },
+    login: { name: 'หน้าล็อกอิน YouTube', url: 'https://accounts.google.com/ServiceLogin?service=youtube&hl=th&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26hl%3Dth%26next%3D%252F%253Fnoapp%253D1' }
   };
   var m = /[?&]to=([a-z]+)(?=&|$)/.exec(location.search);
   var site = m && Object.prototype.hasOwnProperty.call(SITES, m[1]) ? SITES[m[1]] : null;
