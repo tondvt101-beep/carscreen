@@ -33,6 +33,8 @@
   const READY_MS = 15000;
 
   let player = null, readyP = null, state = -1;
+  let handedOff = false;                     // ส่งคลิปไปเล่นในแอป YouTube แล้ว: ตัวเล่นในแอปนี้ห้ามเล่นต่อเอง/ห้ามบันทึกเวลาทับ
+  let playSeq = 0;                           // คำสั่งเล่นล่าสุด (คำสั่งที่ค้างรอโหลดจากก่อนส่งไปแอป YouTube ถูกยกเลิก)
   let playerGen = 0;                         // เพิ่มทุกครั้งที่ปิดตัวเล่นเดิม (ตัวเล่นที่โหลดค้างจากรอบก่อนไม่ถูกสร้าง)
   let current = null;                        // คลิปที่เลือกอยู่ {id, t, c, d}
   let list = [], listKind = 'history';
@@ -247,12 +249,15 @@
   Y.play = async function (v, opts) {
     if (!v || !validId(v.id)) return;
     opts = opts || {};
+    handedOff = false;
+    const seq = ++playSeq;
     current = clean(v);
     const start = Math.max(0, Math.floor(opts.start || 0));
     st.ytLast = Object.assign(clean(v), { pos: start, at: Date.now() });
     CS.save();
     remember(current);
     renderList();
+    syncAppBtn();
     showErr(null);
     showIdle(false);
     showHint(false);
@@ -264,6 +269,7 @@
       return;
     }
     if (gen !== playerGen) return;                          // ระหว่างรอ ตัวเล่นถูกปิดเพื่อล็อกอิน
+    if (seq !== playSeq) return;                            // ระหว่างรอ ผู้ใช้ส่งคลิปไปแอป YouTube แล้ว
     if (!current || current.id !== v.id) return;           // ระหว่างรอ ผู้ใช้เลือกคลิปอื่นไปแล้ว
     autoPaused = false;
     try { player.loadVideoById({ videoId: current.id, startSeconds: start }); }
@@ -295,6 +301,7 @@
     restoreTo = null;
     queue = list.slice();
     CS.app.closeSheet();
+    if (st.ytPlayIn === 'app') { Y.openInApp(v, 0); return; }   // ตั้งให้เล่นในแอป YouTube (Premium ไม่มีโฆษณา)
     bringUp(false);
     Y.play(v);
   }
@@ -316,9 +323,10 @@
   function onState(e) {
     state = e.data;
     const S = window.YT.PlayerState;
+    if (state === S.PLAYING && handedOff && document.visibilityState === 'visible') handedOff = false;   // ผู้ใช้กดเล่นที่วิดีโอเอง
     if (state === S.PLAYING || state === S.BUFFERING) {
       showHint(false);
-      if (covered()) reconcile();
+      if (covered() || handedOff) reconcile();
     }
     if (state === S.PLAYING) {
       unlocked = true;
@@ -356,6 +364,7 @@
 
   function savePos(pos, now) {
     if (!st.ytLast || !current || st.ytLast.id !== current.id || !player) return;
+    if (handedOff && pos == null) return;    // เวลาที่ส่งให้แอป YouTube คือค่าล่าสุด ไม่เอาเวลาตัวเล่นเก่ามาทับ
     let p = pos;
     if (p == null) {
       if (!isCurrent()) return;
@@ -374,6 +383,11 @@
   }
   function reconcile() {
     if (!player || !player.pauseVideo) return;
+    if (handedOff) {                         // คลิปเล่นอยู่ในแอป YouTube: ตัวเล่นนี้หยุดเฉย ๆ ไม่จำไว้เล่นต่อ
+      autoPaused = false;
+      if (Y.isPlaying() && document.visibilityState === 'hidden') { try { player.pauseVideo(); } catch (e) { /* ไม่เป็นไร */ } }
+      return;
+    }
     if (covered()) {
       if (Y.isPlaying()) {
         player.pauseVideo();
@@ -449,6 +463,58 @@
   Y.refreshSettings = () => keyStatus();
   Y.statusText = () => (st.ytKey ? 'มีกุญแจแล้ว · ' + Y.quotaText() : 'ยังไม่มีกุญแจ (ค้นหาไม่ได้ เล่นจากรายการล่าสุดได้)');
 
+  /* ---------- เปิดในแอป YouTube (1.2.2, ผู้ใช้ 10 ธ.ค.: "ทำปุ่มเลย" + "ล็อคอินแล้วแก้ไขไม่ให้มีโฆษณาด้วย") ----------
+     แอปบนหน้าจอโฮม iPhone ไม่ให้ตัวเล่นที่ฝังใช้การล็อกอิน (ทำเหมือนเปิด "ป้องกันการติดตามข้ามไซต์" ตลอด
+     Apple Developer Forums 125109, 700143) จึงตัดโฆษณาในตัวเล่นนี้ไม่ได้ และห้ามบล็อกโฆษณาเอง (ข้อกำหนด YouTube)
+     ทางที่ไม่มีโฆษณาจริง = เล่นในแอป YouTube ที่ล็อกอิน Premium · iPhone เปิดด้วย youtube:// (แอปเว็บบนหน้าจอโฮม
+     เปิดลิงก์ https ในหน้าต่างของตัวเอง ไม่ส่งต่อให้แอป YouTube) · เครื่องอื่นเปิดลิงก์ https ในแท็บใหม่
+     หยุดตัวเล่นในแอปนี้ก่อน และไม่ให้เล่นต่อเองตอนกลับมา (เสียงจะซ้อนกับแอป YouTube/จอลอย) */
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const appLink = (id, t) => 'youtube://www.youtube.com/watch?v=' + encodeURIComponent(id) + (t ? '&t=' + t + 's' : '');
+  const webLink = (id, t) => watchUrl(id) + (t ? '&t=' + t + 's' : '');
+  let appTimer = null;
+  function lastClip() { return st.ytLast && validId(st.ytLast.id) ? st.ytLast : current; }   // คลิปล่าสุดที่เลือก/ส่งไป
+  function syncAppBtn() {
+    const has = !!lastClip();
+    CS.$$('.yt-app-btn').forEach(b => { b.hidden = !has; });
+    if (CS.layout && CS.layout.fitTopbar) CS.layout.fitTopbar();
+  }
+  function syncPlayIn() { CS.$$('#seg-ytplay [data-ytplay]').forEach(b => b.classList.toggle('on', b.dataset.ytplay === st.ytPlayIn)); }
+  // เวลาที่ดูถึงของคลิป v (ถ้าเป็นคลิปที่ตัวเล่นเปิดอยู่ อ่านจากตัวเล่น ไม่งั้นใช้ที่จำไว้)
+  function posOf(v) {
+    if (player && current && current.id === v.id && typeof player.getCurrentTime === 'function' && isCurrent()) {
+      if (state === 0) return 0;
+      try { return Math.floor(player.getCurrentTime() || 0); } catch (e) { return 0; }
+    }
+    return st.ytLast && st.ytLast.id === v.id ? (+st.ytLast.pos || 0) : 0;
+  }
+  Y.openInApp = function (v, pos) {
+    v = v || lastClip();
+    if (!v || !validId(v.id)) { CS.toast('ยังไม่มีคลิป ค้นหาคลิปก่อน', 'info', 3000); return; }
+    const t = Math.max(0, Math.floor(pos == null ? posOf(v) : pos));
+    if (player && Y.isPlaying()) { try { player.pauseVideo(); } catch (e) { /* ไม่เป็นไร */ } }
+    autoPaused = false;
+    handedOff = true;
+    playSeq++;
+    restoreTo = null;
+    if (st.ytLast && st.ytLast.id === v.id) { st.ytLast.pos = t; st.ytLast.at = Date.now(); }
+    else st.ytLast = Object.assign(clean(v), { pos: t, at: Date.now() });
+    remember(v);
+    CS.saveNow();
+    if (!current || current.id !== v.id) showIdle(true);     // ตัวเล่นในแอปนี้ยังเป็นคลิปเก่า: ขึ้น ดูต่อ คลิปนี้แทน
+    syncAppBtn();
+    clearTimeout(appTimer);
+    if (IOS) {
+      location.href = appLink(v.id, t);
+      appTimer = setTimeout(() => {           // ยังอยู่หน้านี้ = เปิดแอปไม่ได้ (ไม่ได้ติดตั้ง / ถูกถามแล้วยกเลิก)
+        if (document.visibilityState === 'visible') CS.toast('ถ้าแอป YouTube ยังไม่เปิด: แตะ เปิด ถ้า iPhone ถาม หรือตรวจว่าติดตั้งแอป YouTube แล้ว แล้วแตะอีกครั้ง', 'info', 6000);
+      }, 2500);
+    } else {
+      window.open(webLink(v.id, t), '_blank', 'noopener');
+    }
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') clearTimeout(appTimer); });
+
   /* ---------- ล็อกอินบัญชี YouTube (1.2.1, ผู้ใช้ 10 ธ.ค.: "ล็อคอินยูทูปในแอปเราสิ" ให้ Premium ไม่มีโฆษณา) ----------
      แอปบนหน้าจอโฮม iPhone (iOS 12.2+) เปิดลิงก์นอกแอปในหน้าต่างในแอป ที่ใช้คุกกี้ชุดเดียวกับแอป
      (แยกจาก Safari) จึงล็อกอินที่นี่ ไม่ใช่ใน Safari · ลิงก์ใช้ target=_blank: หน้าแอปเดิมคืนกลับเมื่อปิดหน้าต่างนั้น
@@ -492,7 +558,20 @@
       const b = e.target.closest('.yt-item');
       if (b) pick(list[+b.dataset.i]);
     });
-    $('#yt-resume').addEventListener('click', () => { const l = st.ytLast; if (l) Y.play(l, { start: l.pos > 5 ? l.pos - 3 : 0 }); });
+    $('#yt-resume').addEventListener('click', () => {
+      const l = st.ytLast; if (!l) return;
+      const start = l.pos > 5 ? l.pos - 3 : 0;
+      if (st.ytPlayIn === 'app') Y.openInApp(l, start); else Y.play(l, { start });
+    });
+    // คลิปที่เจ้าของไม่ให้เล่นนอก YouTube: เปิดในแอป YouTube (iPhone ใช้ youtube:// ไม่งั้นลิงก์เปิดหน้าต่างเว็บในแอป)
+    $('#yt-err-open').addEventListener('click', e => { e.preventDefault(); if (current) Y.openInApp(current, 0); });
+    $('#seg-ytplay').addEventListener('click', e => {
+      const b = e.target.closest('[data-ytplay]'); if (!b) return;
+      st.ytPlayIn = b.dataset.ytplay; CS.saveNow(); syncPlayIn();
+      CS.toast(st.ytPlayIn === 'app' ? 'แตะคลิปแล้วจะเปิดในแอป YouTube (Premium ไม่มีโฆษณา)' : 'แตะคลิปแล้วจะเล่นในแอปนี้', 'ok', 3000);
+    });
+    syncPlayIn();
+    syncAppBtn();
     // แตะพื้นที่ว่างของจอ YouTube (แถบเหนือตัวเล่น) = เรียก/ซ่อนแถบควบคุม
     $('#apps-pane').addEventListener('click', e => {
       if (e.target.closest('.btn, a, .tap-layer, .small-ctl, .yt-player-box')) return;

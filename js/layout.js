@@ -165,7 +165,17 @@
     const active = st.mode === 'pip' ? (st.main === 'apps' ? 'pip-apps' : 'pip-map') : st.mode;
     CS.$$('#topbar .btn.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === active));
     CS.$('#btn-restore').hidden = !(st.mode === 'pip' && st.small.hidden);
+    L.fitTopbar();
   }
+  /* แถบบนกว้างเกินจอ (iPhone แนวนอนเสียขอบให้รอยบาก, มีปุ่ม แอป YouTube / แสดงจอเล็ก เพิ่ม)
+     ชั้น 1 ปุ่มโหมดจอเหลือแต่รูป · ชั้น 2 ปุ่มกลุ่มขวาเหลือแต่ไอคอนด้วย → ปุ่ม ตั้งค่า ไม่หลุดขอบจอ */
+  L.fitTopbar = function () {
+    const tb = CS.$('#topbar');
+    if (!tb) return;
+    tb.classList.remove('tight1', 'tight2');
+    if (tb.scrollWidth > tb.clientWidth + 1) tb.classList.add('tight1');
+    if (tb.scrollWidth > tb.clientWidth + 1) tb.classList.add('tight2');
+  };
 
   /* ---------- แถบควบคุม: ซ่อนเองหลัง 5 วินาที แตะจอเพื่อเรียกกลับ ---------- */
   let barTimer = null;

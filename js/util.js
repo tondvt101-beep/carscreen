@@ -54,7 +54,8 @@
     ytKey: '',            // กุญแจ YouTube Data API ของผู้ใช้ (เก็บในเครื่องนี้เท่านั้น)
     ytHistory: [],        // คลิปที่ดูล่าสุด [{id, t, c, d}]
     ytLast: null,         // คลิปล่าสุด + ตำแหน่งที่ดูถึง {id, t, c, d, pos}
-    ytQuota: null         // จำนวนครั้งที่ค้นวันนี้ {day (เวลาแปซิฟิก), n}
+    ytQuota: null,        // จำนวนครั้งที่ค้นวันนี้ {day (เวลาแปซิฟิก), n}
+    ytPlayIn: 'here'      // เล่นคลิปที่ไหน: here = ตัวเล่นในแอปนี้ · app = แอป YouTube (Premium ไม่มีโฆษณา)
   };
   // ข้อมูลรุ่นเดิมที่ไม่ใช้แล้ว ลบทิ้งตอนโหลด: เครื่องเล่นวิดีโอ (ก่อน 1.1.0) + ปุ่มแอป (1.1.x)
   const OLD_KEYS = ['volume', 'muted', 'loop', 'current', 'streams', 'yt', 'recentFiles', 'playlists', 'positions', 'apps'];
@@ -70,6 +71,7 @@
     st.small = Object.assign({}, DEFAULTS.small, saved.small || {});
     if (typeof st.ytKey !== 'string') st.ytKey = '';
     if (!Array.isArray(st.ytHistory)) st.ytHistory = [];
+    if (!['here', 'app'].includes(st.ytPlayIn)) st.ytPlayIn = 'here';
     if (!['pip', 'split', 'single'].includes(st.mode)) st.mode = 'pip';
     if (!['apps', 'map'].includes(st.main)) st.main = 'map';
     if (oldPlayer) {

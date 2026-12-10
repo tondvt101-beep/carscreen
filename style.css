@@ -177,11 +177,12 @@ body:not(.bars) .small-ctl .btn { pointer-events: none; }
 #apps-pane.is-small.strip-bottom .tap-layer { top: auto; bottom: 0; }
 #apps-pane .small-ctl { height: var(--strip); padding: 4px 6px; align-items: center; background: #0b0f14; }
 #apps-pane .small-ctl::before {
-  content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 6px; margin: -3px 0 0 -22px;
+  content: ''; position: absolute; left: calc(50% - 23px); top: 50%; width: 44px; height: 6px; margin: -3px 0 0 -22px;   /* กลางช่องว่างระหว่าง ⤢ กับ ↗ ✕ */
   border-radius: 3px; background: rgba(255, 255, 255, .4); pointer-events: none;
 }
 #apps-pane .small-ctl .btn { --btn: 40px; min-width: 40px; width: 40px; padding: 0; border-radius: 10px; background: #1d2733; }
 #apps-pane .small-ctl .btn svg { width: 22px; height: 22px; }
+#apps-pane .small-ctl .yt-app-btn { margin-left: auto; margin-right: 6px; }   /* ↗ อยู่คู่กับ ✕ ทางขวา ไม่ทับที่จับตรงกลาง */
 body:not(.bars) #apps-pane .small-ctl { opacity: 1; }
 body:not(.bars) #apps-pane .small-ctl .btn { pointer-events: auto; }
 
@@ -386,6 +387,12 @@ body.bars #toasts { top: calc(var(--topbar-h) + 10px); }
 #banner span { flex: 1; }
 #banner .btn { background: rgba(0, 0, 0, .12); color: #1d1600; }
 .noscript { position: fixed; inset: 0; display: grid; place-items: center; background: #0b0f14; color: #fff; font-size: 22px; z-index: 200; }
+
+/* แถบบนล้นจอ (layout.js fitTopbar): เหลือแต่ไอคอน ทุกปุ่มยังกดได้ */
+#topbar.tight1 .btn.mode .lbl { display: none; }          /* ชั้น 1: ปุ่มโหมดจอเหลือแต่รูป (รูปบอกรูปแบบจออยู่แล้ว) */
+#topbar.tight1 .btn.mode { min-width: 72px; }
+#topbar.tight2 { --gap: 6px; }
+#topbar.tight2 .group:last-child .lbl { display: none; }   /* ชั้น 2: ปุ่มขวาเหลือแต่ไอคอน */
 
 /* ---------- จอเล็ก / แนวตั้ง ---------- */
 @media (max-width: 760px) {
