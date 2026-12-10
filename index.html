@@ -49,7 +49,6 @@
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
-    <symbol id="i-ext" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></g></symbol>
     <symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></g></symbol>
     <symbol id="i-update" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></g></symbol>
   </defs>
@@ -82,7 +81,6 @@
     <div class="tap-layer" data-pane="apps"></div>
     <div class="small-ctl">
       <button class="btn" data-act="small-size" aria-label="เปลี่ยนขนาดจอเล็ก"><svg><use href="#i-size"/></svg></button>
-      <button class="btn yt-app-btn" data-act="yt-app" hidden aria-label="เปิดคลิปนี้ในแอป YouTube"><svg><use href="#i-ext"/></svg></button>
       <button class="btn" data-act="small-hide" aria-label="ซ่อนจอเล็ก"><svg><use href="#i-close"/></svg></button>
     </div>
   </section>
@@ -131,7 +129,6 @@
   <div class="spacer"></div>
   <div class="group">
     <button class="btn" data-act="yt-open" aria-label="ค้นหาคลิป YouTube"><svg><use href="#i-play"/></svg><span class="lbl">ค้นหาคลิป</span></button>
-    <button class="btn yt-app-btn" data-act="yt-app" hidden aria-label="เปิดคลิปนี้ในแอป YouTube"><svg><use href="#i-ext"/></svg><span class="lbl">แอป YouTube</span></button>
     <button class="btn" data-act="swap" aria-label="สลับจอ"><svg><use href="#i-swap"/></svg><span class="lbl">สลับจอ</span></button>
     <button class="btn" id="btn-restore" data-act="small-show" hidden aria-label="แสดงจอเล็ก"><svg><use href="#i-pip"/></svg><span class="lbl">แสดงจอเล็ก</span></button>
     <button class="btn" id="btn-fs" data-act="fullscreen" aria-label="เต็มจอ"><svg><use href="#i-full"/></svg><span class="lbl">เต็มจอ</span></button>
@@ -211,30 +208,17 @@
       <p class="note">ฟรี ค้นได้ประมาณ 100 ครั้งต่อวัน ไม่ต้องผูกบัตร ถ้า Google ขอบัตรหรือให้เปิดการเรียกเก็บเงิน ให้หยุดก่อน · กุญแจเก็บในมือถือเครื่องนี้เท่านั้น ไม่ขึ้นเว็บ (ใช้หลายเครื่องต้องใส่ทีละเครื่อง)</p>
       <p class="note">ค้นหาและเล่นคลิปผ่านบริการ YouTube API ใช้งานตาม <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">ข้อกำหนดของ YouTube</a> และ <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัวของ Google</a> · ชื่อคลิปที่ค้นและที่ดูเก็บในเครื่องนี้เท่านั้น ผลค้นหาลบเองใน 6 ชั่วโมง รายการล่าสุดลบเองใน 30 วัน (ลบทั้งหมดได้ที่ปุ่มล้างข้อมูลด้านล่าง)</p>
     </details>
-    <h3 id="yt-account">ไม่มีโฆษณา (YouTube Premium)</h3>
-    <p class="note">เปิด CarScreen จากไอคอนบนหน้าจอโฮมของ iPhone ตัวเล่นในแอปนี้มักใช้บัญชี Premium ไม่ได้ (iPhone ไม่ให้ตัวเล่นที่ฝังใช้การล็อกอิน) จึงยังมีโฆษณา · แอปนี้ตัดโฆษณาเองไม่ได้ (ผิดข้อกำหนด YouTube) · ไม่อยากเห็นโฆษณา ให้เล่นในแอป YouTube ที่ล็อกอิน Premium ไว้ (คลิปที่ผู้สร้างพูดโฆษณาสปอนเซอร์ในเนื้อหายังมีอยู่)</p>
-    <div class="seg" id="seg-ytplay">
-      <button class="btn" type="button" data-ytplay="here">เล่นในแอปนี้ (อาจมีโฆษณา)</button>
-      <button class="btn" type="button" data-ytplay="app">เล่นในแอป YouTube (Premium ไม่มีโฆษณา)</button>
-    </div>
+    <h3 id="yt-account">YouTube Premium (ไม่มีโฆษณา)</h3>
+    <p class="note">ตัวเล่นในแอปนี้จะไม่มีโฆษณาก็ต่อเมื่อมันมองเห็นการล็อกอินบัญชี Premium · <b>เปิดจากไอคอนบนหน้าจอโฮม:</b> iPhone ไม่ให้ตัวเล่นที่ฝังในแอปใช้การล็อกอิน ถึงจะล็อกอินแล้วก็ยังมีโฆษณา · <b>เปิด CarScreen ใน Safari:</b> ตัวเล่นใช้การล็อกอินได้ ถ้าปิดการตั้งค่าในข้อ 1 · ล็อกอินกับหน้าของ Google โดยตรง แอปไม่เห็นและไม่เก็บอีเมลหรือรหัสผ่าน</p>
     <ol class="limits">
-      <li>เลือก <b>เล่นในแอป YouTube</b> แล้วแตะคลิปในหน้าค้นหาคลิปหรือรายการล่าสุด คลิปจะไปเปิดในแอป YouTube (ถ้า iPhone ถาม ให้แตะ เปิด)</li>
-      <li>หรือแตะปุ่ม <b>แอป YouTube</b> บนแถบบน (หรือปุ่ม ↗ บนแถบจอเล็ก) เพื่อส่งคลิปที่ดูอยู่ไปเล่นต่อในแอป YouTube ต่อจากจุดเดิม (ถ้าแอป YouTube ไม่ข้ามไปจุดนั้น ให้เลื่อนเอง)</li>
-      <li>ในแอป YouTube ล็อกอินบัญชีที่มี Premium ไว้ (ทำครั้งเดียว)</li>
-      <li>ให้คลิปลอยบนแผนที่: ตั้งค่า iPhone › ทั่วไป › ภาพซ้อนภาพ › เปิด <b>เริ่มภาพซ้อนภาพโดยอัตโนมัติ</b> แล้วระหว่างคลิปเล่น ปัดขึ้นกลับหน้าโฮม แล้วเปิด CarScreen</li>
+      <li>iPhone: <b>ตั้งค่า › แอป › Safari</b> (iOS รุ่นเก่า: ตั้งค่า › Safari) แล้วปิด <b>ป้องกันการติดตามข้ามไซต์</b></li>
+      <li id="yt-safari-step">แตะ <b>เปิด CarScreen ใน Safari</b> (หรือเปิด Safari แล้วพิมพ์ tondvt101-beep.github.io/carscreen) แล้วใช้ CarScreen ในแท็บนั้นแทนไอคอน</li>
+      <li>ใน Safari แตะ ⚙ ตั้งค่า › <b>ล็อกอิน YouTube</b> แล้วเลือกบัญชีที่มี Premium (พิมพ์รหัสผ่านเองในหน้าของ Google) เสร็จแล้วกลับมาที่แท็บ CarScreen</li>
+      <li>แตะ <b>ดูต่อ</b> หรือเลือกคลิป แล้วลองคลิปที่ปกติมีโฆษณา ถ้าไม่มีโฆษณา = ใช้ได้ (แอปตรวจเองไม่ได้ว่าตัวเล่นล็อกอินอยู่ไหม)</li>
     </ol>
-    <details class="howto" id="yt-login-more">
-      <summary>ลองให้ตัวเล่นในแอปนี้ใช้บัญชี Premium (บน iPhone มักไม่ได้ผล)</summary>
-      <p class="note">ล็อกอินบัญชี YouTube ที่สมัคร Premium ไว้ ตัวเล่นในแอปจะพยายามใช้บัญชีนี้ (ได้หรือไม่ขึ้นกับการตั้งค่า Safari ข้อ 3) ล็อกอินกับหน้าของ Google โดยตรง แอปไม่เห็นและไม่เก็บอีเมลหรือรหัสผ่าน</p>
-      <a class="btn primary wide" id="yt-login" target="_blank" rel="noopener" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;hl=th&amp;passive=true&amp;continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26hl%3Dth%26next%3D%252F"><svg><use href="#i-play"/></svg><span class="lbl">ล็อกอิน YouTube</span></a>
-      <ol class="limits">
-        <li>แตะ <b>ล็อกอิน YouTube</b> แล้วเลือกบัญชีที่มี Premium (พิมพ์รหัสผ่านเองในหน้าของ Google)</li>
-        <li>ขึ้นหน้า YouTube แล้ว แตะ <b>เสร็จสิ้น</b> มุมบนซ้ายเพื่อกลับแอป หรือปัดจากขอบซ้ายของจอไปทางขวา (ใช้ยกเลิกได้ด้วย) · ถ้าเปิดแอปใน Safari ให้กลับมาที่แท็บ CarScreen</li>
-        <li>iPhone: <b>ตั้งค่า › แอป › Safari</b> (iOS รุ่นเก่า: ตั้งค่า › Safari) แล้วปิด <b>ป้องกันการติดตามข้ามไซต์</b> ถ้าไม่ปิด ตัวเล่นในแอปจะมองไม่เห็นการล็อกอิน</li>
-        <li>แตะ <b>ดูต่อ</b> หรือเลือกคลิปใหม่ แล้วลองหลาย ๆ คลิปที่ปกติมีโฆษณา ถ้าไม่มีโฆษณาเลย = ใช้ได้ (แอปตรวจเองไม่ได้ว่าตัวเล่นล็อกอินอยู่ไหม) · ออกจากระบบ: แตะปุ่มเดิม แล้วแตะรูปโปรไฟล์ › ออกจากระบบ</li>
-      </ol>
-      <p class="note">ปิดป้องกันการติดตามข้ามไซต์แล้ว เว็บต่าง ๆ ใน Safari ติดตามคุณข้ามเว็บได้ เปิดคืนได้ทุกเมื่อ (เปิดคืนแล้วตัวเล่นในแอปจะมองไม่เห็นการล็อกอินอีก) · ถ้าทำครบแล้วยังมีโฆษณา อาจเพราะตัวเล่นยังมองไม่เห็นการล็อกอิน หรือ YouTube ไม่ให้สิทธิ์ Premium กับตัวเล่นที่ฝังในเว็บ (Google ไม่ได้รับรองเรื่องนี้)</p>
-    </details>
+    <button class="btn wide" id="yt-safari" type="button" hidden><svg><use href="#i-play"/></svg><span class="lbl">เปิด CarScreen ใน Safari</span></button>
+    <a class="btn primary wide" id="yt-login" target="_blank" rel="noopener" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;hl=th&amp;passive=true&amp;continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26hl%3Dth%26next%3D%252F"><svg><use href="#i-play"/></svg><span class="lbl">ล็อกอิน YouTube</span></a>
+    <p class="note">ปิดป้องกันการติดตามข้ามไซต์แล้ว เว็บต่าง ๆ ใน Safari ติดตามคุณข้ามเว็บได้ เปิดคืนได้ทุกเมื่อ (เปิดคืนแล้วโฆษณากลับมา) · Premium ไม่ตัดช่วงที่ผู้สร้างคลิปพูดโฆษณาสปอนเซอร์เอง · ออกจากระบบ: แตะ ล็อกอิน YouTube แล้วแตะรูปโปรไฟล์ › ออกจากระบบ</p>
     <h3>สถานะ</h3>
     <div id="status-list" class="status-list"></div>
     <h3>อัปเดต</h3>

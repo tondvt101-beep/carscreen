@@ -5,7 +5,7 @@
   'use strict';
   const CS = window.CS, st = CS.state;
   const A = CS.app = {};
-  const VERSION = '1.2.2';   // เปลี่ยนด้วย node tools/bump.js <รุ่น> (แก้ version.json + sw.js พร้อมกัน)
+  const VERSION = '1.2.3';   // เปลี่ยนด้วย node tools/bump.js <รุ่น> (แก้ version.json + sw.js พร้อมกัน)
 
   /* ---------- หน้าต่างเต็มจอ (sheet) — ปุ่มย้อนกลับของ Android ปิดได้ ---------- */
   let openSheetEl = null;
@@ -133,7 +133,6 @@
     'yt-open': () => CS.yt.open(),
     'yt-history': () => CS.yt.showHistory(),
     'yt-key-del': () => CS.yt.clearKey(),
-    'yt-app': () => CS.yt.openInApp(),
     'open-yt-settings': () => {
       renderStatus(); CS.yt.refreshSettings(); A.openSheet(CS.$('#sheet-settings'));
       const h = CS.$('#yt-settings'); if (h) h.scrollIntoView({ block: 'start' });

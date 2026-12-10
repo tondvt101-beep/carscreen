@@ -177,12 +177,11 @@ body:not(.bars) .small-ctl .btn { pointer-events: none; }
 #apps-pane.is-small.strip-bottom .tap-layer { top: auto; bottom: 0; }
 #apps-pane .small-ctl { height: var(--strip); padding: 4px 6px; align-items: center; background: #0b0f14; }
 #apps-pane .small-ctl::before {
-  content: ''; position: absolute; left: calc(50% - 23px); top: 50%; width: 44px; height: 6px; margin: -3px 0 0 -22px;   /* กลางช่องว่างระหว่าง ⤢ กับ ↗ ✕ */
+  content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 6px; margin: -3px 0 0 -22px;
   border-radius: 3px; background: rgba(255, 255, 255, .4); pointer-events: none;
 }
 #apps-pane .small-ctl .btn { --btn: 40px; min-width: 40px; width: 40px; padding: 0; border-radius: 10px; background: #1d2733; }
 #apps-pane .small-ctl .btn svg { width: 22px; height: 22px; }
-#apps-pane .small-ctl .yt-app-btn { margin-left: auto; margin-right: 6px; }   /* ↗ อยู่คู่กับ ✕ ทางขวา ไม่ทับที่จับตรงกลาง */
 body:not(.bars) #apps-pane .small-ctl { opacity: 1; }
 body:not(.bars) #apps-pane .small-ctl .btn { pointer-events: auto; }
 
