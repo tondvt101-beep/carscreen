@@ -5,7 +5,7 @@
   'use strict';
   const CS = window.CS, st = CS.state;
   const A = CS.app = {};
-  const VERSION = '3.0.0';   // เปลี่ยนด้วย node tools/bump.js <รุ่น> (แก้ version.json + sw.js พร้อมกัน)
+  const VERSION = '3.0.1';   // เปลี่ยนด้วย node tools/bump.js <รุ่น> (แก้ version.json + sw.js พร้อมกัน)
 
   /* ---------- หน้าต่างเต็มจอ (sheet) — ปุ่มย้อนกลับของ Android ปิดได้ ---------- */
   let openSheetEl = null;
@@ -33,24 +33,43 @@
      ปุ่มเปิดใน Safari ใช้ลิงก์ x-safari-https:// (iOS 17 ขึ้นไป) ถ้าเปิดไม่ได้ หน้าเดิมยังบอกที่อยู่ให้พิมพ์เอง
      ข้อมูลในเว็บแอปไม่ตามไป Safari (เก็บแยกกัน) มีแค่รายการปุ่ม ตั้งใหม่ใน Safari ได้
      คอม/แอนดรอยด์ ไม่บังคับ (ใช้ทดสอบ) */
-  const APP_URL = location.origin + location.pathname;
+  const APP_URL = location.origin + location.pathname.replace(/index\.html$/, '');
   A.needSafari = () => CS.isIOS && (CS.isStandalone() || !CS.isIOSSafari());
   function showSafariGate() {
     const gate = CS.$('#safari-only');
     gate.hidden = false;
     CS.$('#gate-url').textContent = APP_URL.replace(/^https?:\/\//, '');
+    CS.$('#gate-safari').href = 'x-safari-' + APP_URL;                       // ลิงก์ให้แตะเอง (ไม่ใช้ location.href จากสคริปต์)
     CS.$$('.gate-icon').forEach(li => { li.hidden = !CS.isStandalone(); });   // เปิดจาก Chrome/แอปอื่น ไม่มีไอคอนให้ลบ
   }
   A.showSafariGate = showSafariGate;
+  /* แตะปุ่มเปิดใน Safari: ลิงก์พาไปเอง ตรงนี้แค่เฝ้าดูว่าออกจากหน้านี้ไหม ถ้าไม่ไป บอกให้ใช้ปุ่มคัดลอกลิงก์ */
   A.openInSafari = function () {
-    const before = Date.now();
-    location.href = 'x-safari-' + APP_URL;
+    let left = false;
+    const mark = () => { left = true; };
+    document.addEventListener('visibilitychange', mark, { once: true });
+    window.addEventListener('pagehide', mark, { once: true });
     setTimeout(() => {
-      // ยังอยู่หน้านี้ (iOS ไม่ได้ย้ายไป Safari): บอกให้เปิดเอง
-      if (document.visibilityState === 'visible' && Date.now() - before < 4000) {
-        CS.toast('เปิด Safari ให้ไม่ได้ ให้เปิดแอป Safari เอง แล้วพิมพ์ ' + APP_URL.replace(/^https?:\/\//, ''), 'warn', 10000);
+      document.removeEventListener('visibilitychange', mark);
+      window.removeEventListener('pagehide', mark);
+      if (!left && document.visibilityState === 'visible') {
+        CS.toast('iPhone ไม่ยอมเปิด Safari จากตรงนี้ ให้แตะ คัดลอกลิงก์ แล้วเปิดแอป Safari เอง วางในแถบที่อยู่', 'warn', 12000);
+        const c = CS.$('[data-act="copy-url"]');
+        if (c) { c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); }
       }
     }, 2500);
+  };
+  /* คัดลอกที่อยู่ CarScreen ไปวางใน Safari เอง */
+  A.copyUrl = async function () {
+    try {
+      await navigator.clipboard.writeText(APP_URL);
+      CS.toast('คัดลอกลิงก์แล้ว: ปัดขึ้นกลับหน้าโฮม › เปิดแอป Safari › แตะแถบที่อยู่ › วาง › ไป', 'ok', 12000);
+    } catch (e) {
+      // คัดลอกเองไม่ได้: เลือกข้อความที่อยู่ไว้ให้ กดค้าง › คัดลอก
+      const b = CS.$('#gate-url');
+      try { const r = document.createRange(); r.selectNodeContents(b); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e2) { /* ไม่เป็นไร */ }
+      CS.toast('คัดลอกให้ไม่ได้ ให้กดค้างที่ที่อยู่ด้านล่าง › คัดลอก แล้วไปวางใน Safari', 'warn', 12000);
+    }
   };
   /* ---------- กันจอดับ (Screen Wake Lock) ---------- */
   let wakeLock = null, wakeState = 'wakeLock' in navigator ? 'pending' : 'unsupported';
@@ -90,6 +109,7 @@
   const actions = {
     'close-sheet': () => A.closeSheet(),
     'open-safari': () => A.openInSafari(),
+    'copy-url': () => A.copyUrl(),
     'open-apps-edit': () => CS.apps.openEditor(),
     'apps-default': () => CS.apps.resetDefault(),
     'check-update': () => A.checkUpdate(true),

@@ -93,6 +93,9 @@ svg { flex: 0 0 auto; }
 .pbtn:active { transform: scale(.95); background: rgba(0, 0, 0, .08); }
 .gate .pbtn { background: var(--pill); color: var(--pill-ink); min-height: 56px; padding: 0 22px; font-size: 17px; }
 .gate .pbtn.solid { background: #ff0033; color: #fff; }
+/* ปุ่มคัดลอกลิงก์กะพริบ เมื่อเปิด Safari จากไอคอนไม่ได้ */
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } 50% { box-shadow: 0 0 0 6px rgba(255, 255, 255, .8); } }
+.pulse { animation: pulse 1s ease 3; }
 
 /* จอแคบ (iPhone SE แนวตั้ง 320 px): ซ่อนชื่อแอป ให้ปุ่ม แก้ปุ่ม/ตั้งค่า อยู่ครบ */
 @media (max-width: 370px) {

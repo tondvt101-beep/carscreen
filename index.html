@@ -26,6 +26,7 @@
     <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></g></symbol>
     <symbol id="i-update" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></g></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></g></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></g></symbol>
     <symbol id="i-safari" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></g><path d="M15.8 8.2 13.3 13.3 8.2 15.8 10.7 10.7z" fill="currentColor"/></symbol>
     <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -54,10 +55,14 @@
   <div class="gate-box">
     <div class="gate-title">CarScreen ใช้ใน Safari</div>
     <p>ตรงนี้ไม่ใช่ Safari ถ้าเปิด YouTube จากตรงนี้ จะใช้บัญชี Premium ที่ล็อกอินไว้ใน Safari ไม่ได้ ให้ใช้ CarScreen ใน Safari แทน</p>
+    <!-- ปุ่มเปิดใน Safari เป็นลิงก์ x-safari-https:// ให้ผู้ใช้แตะเอง (iOS 17 ขึ้นไป) บางเครื่อง/บางรุ่นเปิดจากไอคอนเว็บแอปไม่ได้
+         (ผู้ใช้ 10 ธ.ค. 2026 แตะแล้ว "ยังไม่มีไรเลย") จึงมีปุ่มคัดลอกลิงก์ + ขั้นตอนเปิด Safari เองเป็นทางหลักสำรอง -->
     <div class="gate-acts">
-      <button class="pbtn solid" id="gate-safari" type="button" data-act="open-safari"><svg><use href="#i-safari"/></svg><span>เปิดใน Safari</span></button>
+      <a class="pbtn solid" id="gate-safari" data-act="open-safari" href="#"><svg><use href="#i-safari"/></svg><span>เปิดใน Safari</span></a>
+      <button class="pbtn" type="button" data-act="copy-url"><svg><use href="#i-copy"/></svg><span>คัดลอกลิงก์</span></button>
     </div>
     <ol class="limits">
+      <li><b>ถ้าแตะ เปิดใน Safari แล้วไม่ไป:</b> แตะ <b>คัดลอกลิงก์</b> › ปัดขึ้นกลับหน้าโฮม › เปิดแอป <b>Safari</b> (เข็มทิศสีฟ้า) › แตะแถบที่อยู่ › <b>วาง</b> › ไป</li>
       <li class="gate-icon">ลบไอคอนนี้: กดค้างที่ไอคอน › ลบ</li>
       <li>ถ้าอยากมีไอคอน: ใน Safari แตะ แชร์ › เพิ่มไปยังหน้าจอโฮม แล้วปิด <b>เปิดเป็นเว็บแอป</b> ก่อนกด เพิ่ม (ไอคอนใหม่จะเปิด Safari)</li>
     </ol>
