@@ -142,6 +142,8 @@ body:not(.bars) .small-ctl .btn { pointer-events: none; }
 .pane.is-small .app-ic { width: 50px; height: 50px; border-radius: 15px; font-size: 24px; }
 .pane.is-small .app-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .pane.is-small .apps-foot, .pane.is-small .apps-hint, .pane.is-small .apps-empty { display: none; }
+/* หน้าต่างเล็กแสดง 4 ปุ่มแรกเท่านั้น (ที่เหลือดูในจอใหญ่: แตะสองครั้งที่ว่าง หรือปุ่มสลับจอ) */
+.pane.is-small .app-btn:nth-child(n+5) { display: none; }
 
 /* เส้นแบ่งจอ */
 #divider { position: absolute; z-index: 25; touch-action: none; display: flex; align-items: center; justify-content: center; }

@@ -199,19 +199,32 @@
     renderStatus();
   };
   const routeActive = () => !CS.$('#route-card').hidden;
-  function updateFound(manual) {
-    // กันโหลดซ้ำไม่จบ: ถ้าเพิ่งโหลดเพื่อรุ่นนี้ไปแล้วแต่ยังได้ไฟล์เก่า (เว็บยังเผยแพร่ไม่เสร็จ) ให้รอแตะเอง
-    let tried = null;
-    try { tried = sessionStorage.getItem(TRIED); } catch (e) { /* ไม่เป็นไร */ }
-    if (!manual && (openSheetEl || routeActive() || tried === newVersion)) {
-      showBanner('มี CarScreen รุ่นใหม่ ' + newVersion + ' แตะ "อัปเดตเลย" เมื่อพร้อม', true);
-      return;
-    }
-    A.applyUpdate();
+  const MAX_TRIES = 3, RETRY_GAP = 60 * 1000;
+  /* บันทึกการลองโหลดรุ่นนี้ (กันโหลดวนไม่จบ ถ้าโหลดแล้วยังได้ไฟล์เก่าเพราะเว็บยังเผยแพร่ไม่เสร็จ) */
+  function readTries() {
+    try { const t = JSON.parse(sessionStorage.getItem(TRIED) || 'null'); return t && t.v === newVersion ? t : { v: newVersion, n: 0, at: 0 }; }
+    catch (e) { return null; }      // เขียน/อ่าน sessionStorage ไม่ได้ = กันวนไม่ได้ → ให้แตะอัปเดตเอง
   }
-  A.applyUpdate = async function () {
+  function markTry() {
+    const t = readTries();
+    if (!t) return false;
+    try { sessionStorage.setItem(TRIED, JSON.stringify({ v: newVersion, n: t.n + 1, at: Date.now() })); return true; }
+    catch (e) { return false; }
+  }
+  function updateFound(manual) {
+    const ask = () => showBanner('มี CarScreen รุ่นใหม่ ' + newVersion + ' แตะ "อัปเดตเลย" เมื่อพร้อม', true);
+    // กำลังใช้เส้นทาง: ไม่โหลดใหม่เองเด็ดขาด (เส้นทางจะหาย) แม้กดตรวจเอง ให้แตะ "อัปเดตเลย" เมื่อพร้อม
+    if (routeActive() || (!manual && openSheetEl)) { ask(); return; }
+    if (manual) { A.applyUpdate(); return; }
+    const t = readTries();
+    if (!t || t.n >= MAX_TRIES) { ask(); return; }                 // ลองครบแล้ว หรือกันวนไม่ได้
+    if (t.n > 0 && Date.now() - t.at < RETRY_GAP) return;           // เพิ่งลองไป รอรอบตรวจถัดไป
+    if (!markTry()) { ask(); return; }
+    A.applyUpdate(true);
+  }
+  A.applyUpdate = async function (marked) {
     if (!newVersion) { A.checkUpdate(true); return; }
-    try { sessionStorage.setItem(TRIED, newVersion); } catch (e) { /* ไม่เป็นไร */ }
+    if (!marked) markTry();
     CS.toast('กำลังอัปเดต CarScreen เป็นรุ่น ' + newVersion + ' …', 'info', 4000);
     try {
       const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
@@ -246,7 +259,7 @@
       navigator.serviceWorker.register('sw.js').catch(err => console.warn('[CarScreen] service worker', err));
     }
     // ได้รุ่นที่ต้องการแล้ว ล้างเครื่องหมายกันโหลดซ้ำ แล้วตรวจรุ่นใหม่ครั้งแรกหลังเปิดแอป 3 วินาที
-    try { if (sessionStorage.getItem(TRIED) === VERSION) sessionStorage.removeItem(TRIED); } catch (e) { /* ไม่เป็นไร */ }
+    try { const t = JSON.parse(sessionStorage.getItem(TRIED) || 'null'); if (t && t.v === VERSION) sessionStorage.removeItem(TRIED); } catch (e) { /* ไม่เป็นไร */ }
     setTimeout(() => A.checkUpdate(false), 3000);
   }
 
