@@ -1,9 +1,10 @@
 /*
  * CarScreen — Service Worker
- * เก็บเฉพาะไฟล์ของแอปไว้ในเครื่อง เพื่อให้ติดตั้งเป็นแอปและเปิดได้เร็ว
- * ไม่ยุ่งกับวิดีโอ สตรีม YouTube หรือ Google Maps (ปล่อยผ่านอินเทอร์เน็ตตามปกติ)
+ * เก็บเฉพาะไฟล์ของแอปไว้ในเครื่อง เพื่อให้ติดตั้งเป็นแอปและเปิดได้แม้เน็ตหลุด
+ * ออนไลน์: ดึงไฟล์ใหม่จากเว็บทุกครั้ง (ถามเซิร์ฟเวอร์ว่าเปลี่ยนไหม ไม่ใช้สำเนาเก่าของเบราว์เซอร์) จึงอัปเดตทันทีที่ push
+ * ไม่ยุ่งกับ Google Maps หรือ version.json (ปล่อยผ่านอินเทอร์เน็ตตามปกติ)
  */
-const CACHE = 'carscreen-v1.0.2';
+const CACHE = 'carscreen-v1.1.0';
 const SHELL = [
   './',
   './index.html',
@@ -12,8 +13,7 @@ const SHELL = [
   './manifest.json',
   './js/util.js',
   './js/layout.js',
-  './js/player.js',
-  './js/library.js',
+  './js/apps.js',
   './js/map.js',
   './js/app.js',
   './icons/icon-192.png',
@@ -25,7 +25,8 @@ const SHELL = [
 const SHELL_URLS = new Set(SHELL.map(p => new URL(p, self.location.href).href));
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' = ดึงจากเว็บจริง ไม่เอาสำเนาเก่าของเบราว์เซอร์มาเก็บ
+  event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -40,18 +41,18 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;           // CDN, YouTube, Google Maps, สตรีม: ไม่แตะ
-  if (req.headers.has('range')) return;                      // วิดีโอแบบช่วงไบต์: ไม่แตะ
+  if (url.origin !== self.location.origin) return;           // Google Maps และเว็บอื่น: ไม่แตะ
 
-  // หน้าเว็บที่เปิดจากการแชร์ (index.html?url=...) ใช้ index.html ตัวเดียวกัน
+  // ทุกหน้า (index.html?source=pwa ฯลฯ) ใช้ index.html ตัวเดียวกัน
   const isPage = req.mode === 'navigate';
-  // เก็บเฉพาะไฟล์ของแอปตามรายการ SHELL ไฟล์อื่น (วิดีโอ เสียง ฯลฯ) ปล่อยผ่าน ไม่เก็บ
+  // เก็บเฉพาะไฟล์ของแอปตามรายการ SHELL ไฟล์อื่น (เช่น version.json) ปล่อยผ่าน ไม่เก็บ
   if (!isPage && !SHELL_URLS.has(url.origin + url.pathname)) return;
   const cacheKey = isPage ? './index.html' : req;
 
-  // ออนไลน์: เอาไฟล์ใหม่ล่าสุดก่อน (แก้ config.js แล้วมีผลทันที) / ออฟไลน์: ใช้ไฟล์ที่เก็บไว้
+  // ออนไลน์: เอาไฟล์ใหม่ล่าสุดก่อน (cache: 'no-cache' = ถามเว็บทุกครั้ง ไม่ใช้สำเนาเก่า 10 นาทีของ GitHub Pages)
+  // ออฟไลน์: ใช้ไฟล์ที่เก็บไว้
   event.respondWith(
-    fetch(req)
+    (isPage ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' }))
       .then(res => {
         if (res && res.ok && res.type === 'basic') {
           const copy = res.clone();

@@ -1,20 +1,20 @@
 /*
  * CarScreen — โหมดหน้าจอ, หน้าต่างเล็ก, เส้นแบ่งจอ, แถบควบคุมซ่อนเอง
- * กฎสำคัญ: จอวิดีโอและจอแผนที่ไม่ถูกย้าย parent เลย เปลี่ยนแค่ตำแหน่ง/ขนาดด้วย CSS
- * (ถ้าย้าย iframe ของ YouTube หรือแผนที่ไปอยู่ใต้ parent ใหม่ มันจะโหลดใหม่)
+ * กฎสำคัญ: จอปุ่มแอปและจอแผนที่ไม่ถูกย้าย parent เลย เปลี่ยนแค่ตำแหน่ง/ขนาดด้วย CSS
+ * (ถ้าย้ายแผนที่ไปอยู่ใต้ parent ใหม่ มันจะโหลดใหม่)
  */
 (function () {
   'use strict';
   const CS = window.CS, st = CS.state;
   const stage = CS.$('#stage');
-  const panes = { video: CS.$('#video-pane'), map: CS.$('#map-pane') };
+  const panes = { apps: CS.$('#apps-pane'), map: CS.$('#map-pane') };
   const divider = CS.$('#divider');
   const SIZES = [0.25, 0.35, 0.45];   // เล็ก / กลาง / ใหญ่ (สัดส่วนของด้านยาวของจอ = ความกว้างเมื่อแนวนอน)
-  const MIN = 200;                    // ขนาดขั้นต่ำของ YouTube player
+  const MIN = 200;                    // ขนาดขั้นต่ำของจอเล็ก
   const MARGIN = 12;
 
   const L = CS.layout = {};
-  let roles = { video: 'main', map: 'small' };
+  let roles = { apps: 'small', map: 'main' };
   let insets = { t: 0, r: 0, b: 0, l: 0 };
   let dragging = false;
 
@@ -63,7 +63,7 @@
     const w = stage.clientWidth, h = stage.clientHeight;
     const portrait = h > w;
     const full = { x: 0, y: 0, w, h };
-    const main = st.main, other = main === 'video' ? 'map' : 'video';
+    const main = st.main, other = main === 'apps' ? 'map' : 'apps';
     let rects = {}, r = {};
     divider.hidden = true;
 
@@ -74,9 +74,9 @@
       const cut = Math.round(total * st.splitRatio);
       const first = portrait ? { x: 0, y: 0, w, h: cut } : { x: 0, y: 0, w: cut, h };
       const second = portrait ? { x: 0, y: cut, w, h: h - cut } : { x: cut, y: 0, w: w - cut, h };
-      rects.video = st.splitSwap ? second : first;
+      rects.apps = st.splitSwap ? second : first;
       rects.map = st.splitSwap ? first : second;
-      r = { video: 'split', map: 'split' };
+      r = { apps: 'split', map: 'split' };
       divider.hidden = false;
       divider.className = portrait ? 'h' : 'v';
       if (portrait) { divider.style.left = '0px'; divider.style.width = w + 'px'; divider.style.top = (cut - 18) + 'px'; divider.style.height = ''; }
@@ -91,7 +91,7 @@
       else { rects[other] = smallRect(w, h); r[other] = 'small'; }
     }
 
-    ['video', 'map'].forEach(n => {
+    ['apps', 'map'].forEach(n => {
       setRole(n, r[n]);
       place(panes[n], rects[n]);
       // ปุ่มของหน้าต่างเล็กอยู่ฝั่งที่ห่างจากขอบจอ
@@ -104,10 +104,12 @@
     // ความเร็วอยู่มุมซ้ายบน ถ้าหน้าต่างเล็กไปอยู่มุมนั้นให้ย้ายไปขวา
     const smallAtTL = st.mode === 'pip' && !st.small.hidden && st.small.corner === 'tl';
     CS.$('#speed').classList.toggle('right', smallAtTL);
+    // ปุ่มแอปอยู่มุมซ้ายบน (จอหลัก หรือฝั่งซ้าย/บนของแบ่งครึ่ง): ตอนแถบบนแสดง ซ่อนความเร็วไว้ใต้แถบ ไม่ให้บังปุ่มแถวแรก
+    document.body.classList.toggle('apps-tl', r.apps === 'main' || (r.apps === 'split' && !st.splitSwap));
 
     updateButtons();
     updateTapLayers();
-    CS.emit('layout', { video: roles.video, map: roles.map, rects });
+    CS.emit('layout', { apps: roles.apps, map: roles.map, rects });
   };
 
   L.roles = () => Object.assign({}, roles);
@@ -115,7 +117,7 @@
 
   /* ---------- เปลี่ยนโหมด ---------- */
   L.setMode = function (m) {
-    if (m === 'pip-video') { st.mode = 'pip'; st.main = 'video'; st.small.hidden = false; }
+    if (m === 'pip-apps') { st.mode = 'pip'; st.main = 'apps'; st.small.hidden = false; }
     else if (m === 'pip-map') { st.mode = 'pip'; st.main = 'map'; st.small.hidden = false; }
     else if (m === 'split') { st.mode = 'split'; }
     else if (m === 'single') { st.mode = 'single'; }
@@ -123,7 +125,7 @@
   };
   L.swap = function () {
     if (st.mode === 'split') st.splitSwap = !st.splitSwap;
-    else st.main = st.main === 'video' ? 'map' : 'video';
+    else st.main = st.main === 'apps' ? 'map' : 'apps';
     CS.save(); L.apply();
   };
   L.smallSize = function () { st.small.size = (st.small.size + 1) % 3; CS.save(); L.apply(); };
@@ -131,7 +133,7 @@
   L.smallShow = function () { st.mode = 'pip'; st.small.hidden = false; CS.save(); L.apply(); };
 
   function updateButtons() {
-    const active = st.mode === 'pip' ? (st.main === 'video' ? 'pip-video' : 'pip-map') : st.mode;
+    const active = st.mode === 'pip' ? (st.main === 'apps' ? 'pip-apps' : 'pip-map') : st.mode;
     CS.$$('#topbar .btn.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === active));
     CS.$('#btn-restore').hidden = !(st.mode === 'pip' && st.small.hidden);
   }
@@ -164,22 +166,10 @@
   function closePops() { CS.$$('.pop').forEach(p => { p.hidden = true; }); L.hold('pop', false); }
   L.closePops = closePops;
 
-  /* ชั้นรับการแตะ: เปิดเมื่อเป็นจอเล็ก หรือเป็นจอใหญ่ที่ข้างใต้เป็น iframe และแถบควบคุมซ่อนอยู่ */
+  /* ชั้นรับการแตะ: เปิดเฉพาะจอเล็ก (ลาก / แตะสองครั้งสลับจอ) จอใหญ่ใช้ปุ่มและแผนที่ได้ตรง ๆ */
   function updateTapLayers() {
-    const bars = L.barsVisible();
-    ['video', 'map'].forEach(n => {
-      const layer = panes[n].querySelector('.tap-layer');
-      const role = roles[n];
-      let on = false;
-      if (role === 'small') on = true;
-      else if (role === 'main' || role === 'split') {
-        if (n === 'video') {
-          const eng = CS.player ? CS.player.engine() : null;
-          if (eng === 'video') on = true;                // วิดีโอของเราเอง: แตะสลับแถบ
-          else if (eng === 'yt') on = !bars;             // YouTube: จับแตะเฉพาะตอนแถบซ่อน
-        }
-      }
-      layer.classList.toggle('on', on);
+    ['apps', 'map'].forEach(n => {
+      panes[n].querySelector('.tap-layer').classList.toggle('on', roles[n] === 'small');
     });
   }
   L.updateTapLayers = updateTapLayers;
@@ -225,13 +215,16 @@
       if (e.type === 'pointercancel') return;
       const now = Date.now();
       if (s.small) {
+        // จอเล็กของปุ่มแอป: แตะโดนไอคอน = เปิดแอปนั้นทันที (ยังอยู่ในจังหวะแตะของผู้ใช้ เบราว์เซอร์จึงยอมเปิดแอป)
+        if (name === 'apps') {
+          const hit = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.closest && el.closest('.app-btn'));
+          if (hit) { clearTimeout(tapTimer); lastTap = 0; hit.closest('.app-btn').click(); return; }
+        }
         if (now - lastTap < 350 && lastTapPane === name) { clearTimeout(tapTimer); lastTap = 0; L.swapFromSmall(name); return; }
         lastTap = now; lastTapPane = name;
         // รอให้พ้นช่วงแตะสองครั้งก่อนแสดงแถบ กันแถบบนเลื่อนลงมาบังจุดที่นิ้วจะแตะครั้งที่สอง
         clearTimeout(tapTimer);
         tapTimer = setTimeout(() => L.showBars(), 360);
-      } else if (name === 'video' && CS.player && CS.player.engine() === 'video') {
-        L.toggleBars();
       } else {
         L.showBars();
       }
@@ -245,7 +238,7 @@
     st.main = name;
     st.mode = 'pip';
     CS.save(); L.apply();
-    CS.toast(name === 'video' ? 'สลับวิดีโอเป็นจอหลัก' : 'สลับแผนที่เป็นจอหลัก', 'info', 1800);
+    CS.toast(name === 'apps' ? 'สลับปุ่มแอปเป็นจอหลัก' : 'สลับแผนที่เป็นจอหลัก', 'info', 1800);
   };
 
   /* ---------- ลากเส้นแบ่งจอ ---------- */
@@ -254,7 +247,7 @@
     divider.addEventListener('pointerdown', e => {
       active = e.pointerId; dragging = true;
       try { divider.setPointerCapture(e.pointerId); } catch (err) { /* ไม่เป็นไร */ }
-      panes.video.classList.add('no-anim'); panes.map.classList.add('no-anim');
+      panes.apps.classList.add('no-anim'); panes.map.classList.add('no-anim');
       L.showBars();
     });
     divider.addEventListener('pointermove', e => {
@@ -266,7 +259,7 @@
     const end = e => {
       if (active !== e.pointerId) return;
       active = null; dragging = false;
-      panes.video.classList.remove('no-anim'); panes.map.classList.remove('no-anim');
+      panes.apps.classList.remove('no-anim'); panes.map.classList.remove('no-anim');
       CS.save(); L.apply();
     };
     divider.addEventListener('pointerup', end);
@@ -275,7 +268,7 @@
 
   /* ---------- เริ่มทำงาน ---------- */
   L.init = function () {
-    bindTapLayer('video');
+    bindTapLayer('apps');
     bindTapLayer('map');
     bindDivider();
     const re = CS.debounce(() => L.apply(), 60);
@@ -287,17 +280,16 @@
     let lastMove = 0;
     window.addEventListener('mousemove', () => { const n = Date.now(); if (n - lastMove > 400) { lastMove = n; L.showBars(); } });
     window.addEventListener('keydown', () => L.showBars());
-    // ความสูงของแถบ ใช้วางความเร็วและการ์ดเส้นทางไม่ให้ทับ
+    // ความสูงของแถบบน ใช้วางความเร็วและแจ้งเตือนไม่ให้ทับ
     const measure = () => {
       document.documentElement.style.setProperty('--topbar-h', CS.$('#topbar').offsetHeight + 'px');
-      document.documentElement.style.setProperty('--bottombar-h', CS.$('#bottombar').offsetHeight + 'px');
     };
-    if (window.ResizeObserver) { const ro = new ResizeObserver(measure); ro.observe(CS.$('#topbar')); ro.observe(CS.$('#bottombar')); }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(measure); ro.observe(CS.$('#topbar')); }
     measure();
     // ครั้งแรกวางตำแหน่งทันที ไม่ต้องเลื่อนแบบแอนิเมชัน
-    panes.video.classList.add('no-anim'); panes.map.classList.add('no-anim');
+    panes.apps.classList.add('no-anim'); panes.map.classList.add('no-anim');
     L.apply();
-    requestAnimationFrame(() => requestAnimationFrame(() => { panes.video.classList.remove('no-anim'); panes.map.classList.remove('no-anim'); }));
+    requestAnimationFrame(() => requestAnimationFrame(() => { panes.apps.classList.remove('no-anim'); panes.map.classList.remove('no-anim'); }));
     armBars();
   };
 })();

@@ -1,11 +1,11 @@
 /*
- * CarScreen — เริ่มแอป: ผูกปุ่มทั้งหมด, หน้าต่าง sheet/ป๊อปอัป, กันจอดับ, เต็มจอ, ธีม, Service Worker
+ * CarScreen — เริ่มแอป: ผูกปุ่มทั้งหมด, หน้าต่าง sheet/ป๊อปอัป, กันจอดับ, เต็มจอ, ธีม, อัปเดตอัตโนมัติ, Service Worker
  */
 (function () {
   'use strict';
   const CS = window.CS, st = CS.state;
   const A = CS.app = {};
-  const VERSION = '1.0.2';
+  const VERSION = '1.1.0';   // เปลี่ยนด้วย node tools/bump.js <รุ่น> (แก้ version.json + sw.js พร้อมกัน)
 
   /* ---------- หน้าต่างเต็มจอ (sheet) — ปุ่มย้อนกลับของ Android ปิดได้ ---------- */
   let openSheetEl = null;
@@ -28,7 +28,7 @@
   };
   window.addEventListener('popstate', () => { if (openSheetEl) A.closeSheet(true); });
 
-  /* ---------- ป๊อปอัปเสียง / ชั้นแผนที่ ---------- */
+  /* ---------- ป๊อปอัปชั้นแผนที่ ---------- */
   function openPop(pop, anchor) {
     const wasOpen = !pop.hidden;
     CS.layout.closePops();
@@ -45,7 +45,7 @@
     pop.style.top = top + 'px';
   }
   document.addEventListener('pointerdown', e => {
-    if (!e.target.closest('.pop') && !e.target.closest('[data-act="open-volume"],[data-act="open-layers"]')) CS.layout.closePops();
+    if (!e.target.closest('.pop') && !e.target.closest('[data-act="open-layers"]')) CS.layout.closePops();
   }, true);
 
   /* ---------- เต็มจอ + ล็อกแนวนอน ---------- */
@@ -64,9 +64,6 @@
         try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) { /* เบราว์เซอร์ไม่รองรับการล็อก */ }
         return;
       }
-      // iPhone: เต็มจอได้เฉพาะตัววิดีโอ (แผนที่จะถูกซ่อนระหว่างนั้น)
-      const v = CS.$('#video');
-      if (CS.player.engine() === 'video' && v.webkitEnterFullscreen && v.currentSrc) { v.webkitEnterFullscreen(); return; }
       CS.toast('เบราว์เซอร์นี้เต็มจอทั้งหน้าไม่ได้ ให้กดปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดแอปจากไอคอน จะเต็มจอเอง', 'warn', 8000);
     } catch (e) {
       CS.toast('เปิดเต็มจอไม่ได้: ' + (e.message || e), 'warn');
@@ -120,25 +117,20 @@
       ['กันจอดับ', wake],
       ['GPS', ms.gpsError ? ms.gpsError : (ms.pos ? 'ได้ตำแหน่งแล้ว' : 'กำลังหาตำแหน่ง')],
       ['แผนที่', !ms.hasKey ? 'ยังไม่ได้ใส่ API key ใน config.js' : ms.failed ? 'API key ใช้ไม่ได้' : ms.ready ? 'พร้อม' : 'กำลังโหลด'],
-      ['ลอยนอกแอป', CS.player.pipSupported() ? 'รองรับ (ไฟล์และลิงก์สตรีม)' : 'เบราว์เซอร์นี้ไม่รองรับ'],
-      ['ติดตั้งเป็นแอป', matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone ? 'เปิดจากหน้าจอหลักอยู่' : 'เปิดในเบราว์เซอร์']
+      ['ปุ่มแอป', { android: 'Android: เปิดแอปในเครื่อง ไม่มีแอปไปหน้า Play Store', ios: 'iPhone: เปิดแอปในเครื่อง', web: 'คอมพิวเตอร์: เปิดเว็บของแอปแทน' }[CS.apps.platform]],
+      ['ติดตั้งเป็นแอป', CS.isStandalone() ? 'เปิดจากหน้าจอหลักอยู่' : 'เปิดในเบราว์เซอร์'],
+      ['อัปเดต', 'รุ่น ' + VERSION + (newVersion ? ' · มีรุ่นใหม่ ' + newVersion : '') + (lastCheckOk ? ' · ตรวจล่าสุด ' + new Date(lastCheckOk).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '')]
     ];
     box.innerHTML = rows.map(r => `<div><b>${CS.esc(r[0])}</b>${CS.esc(r[1])}</div>`).join('');
   }
 
   /* ---------- ปุ่มทั้งหมด (ผูกครั้งเดียวที่ document) ---------- */
   const actions = {
-    'open-add': () => CS.library.open(),
     'close-sheet': () => A.closeSheet(),
-    'toggle': () => CS.player.toggle(),
-    'prev': () => CS.player.prev(),
-    'next': () => CS.player.next(false),
-    'back10': () => CS.player.seekBy(-10),
-    'fwd10': () => CS.player.seekBy(10),
-    'loop': () => CS.player.cycleLoop(),
-    'pip': () => CS.player.togglePip(),
-    'mute': () => CS.player.toggleMute(),
-    'open-volume': el => openPop(CS.$('#pop-volume'), el),
+    'open-apps-edit': () => CS.apps.openEditor(),
+    'apps-default': () => CS.apps.resetDefault(),
+    'check-update': () => A.checkUpdate(true),
+    'do-update': () => A.applyUpdate(),
     'open-layers': el => openPop(CS.$('#pop-layers'), el),
     'traffic': () => CS.map.toggleTraffic(),
     'fullscreen': () => A.toggleFullscreen(),
@@ -152,7 +144,7 @@
     'nav-app': () => CS.map.openNavApp(),
     'clear-route': () => CS.map.clearRoute(),
     'open-settings': () => { renderStatus(); A.openSheet(CS.$('#sheet-settings')); },
-    'close-banner': () => { CS.$('#banner').hidden = true; },
+    'close-banner': () => { CS.$('#banner').hidden = true; CS.$('#banner-act').hidden = true; },
     'reset': el => {
       if (!el.classList.contains('armed')) {
         el.classList.add('armed');
@@ -161,7 +153,7 @@
         return;
       }
       CS.resetAll();
-      CS.idb.clear().catch(() => {}).finally(() => location.reload());
+      location.reload();
     }
   };
   document.addEventListener('click', e => {
@@ -174,37 +166,78 @@
     const fn = actions[el.dataset.act];
     if (fn) { fn(el, e); if (el.closest('.bar') || el.closest('.small-ctl') || el.closest('.map-tools')) CS.layout.showBars(); }
   });
-  // ข้อความ "ยังไม่มีวิดีโอ": แตะพื้นที่ว่าง = เรียกแถบควบคุม
-  CS.$('#video-empty').addEventListener('click', e => { if (!e.target.closest('.btn')) CS.layout.showBars(); });
-
-  const vr = CS.$('#vol-range');
-  vr.addEventListener('input', () => CS.player.setVolume(vr.value / 100));
-
-  /* ---------- คำเตือน HTTPS ---------- */
-  function showBanner(text) {
+  /* ---------- แถบแจ้งด้านบน (คำเตือน HTTPS / มีรุ่นใหม่) ---------- */
+  function showBanner(text, withUpdate) {
     CS.$('#banner-text').textContent = text;
+    CS.$('#banner-act').hidden = !withUpdate;
     CS.$('#banner').hidden = false;
   }
+
+  /* ---------- อัปเดตอัตโนมัติ ----------
+   * แก้โค้ดในคอมแล้ว push ขึ้น GitHub Pages (ใส่เลขรุ่นใหม่ใน version.json) มือถือจะรู้เองภายใน ~2 นาที
+   * หรือทันทีที่กลับมาที่แอป ถ้าไม่ได้ใช้เส้นทางอยู่จะโหลดรุ่นใหม่เองเลย ถ้ากำลังใช้เส้นทาง/เปิดหน้าตั้งค่า ให้แตะเมื่อพร้อม */
+  const CHECK_EVERY = 2 * 60 * 1000;
+  let newVersion = null, lastCheck = 0, lastCheckOk = 0;
+  const TRIED = 'carscreen.updateTried';
+  A.checkUpdate = async function (manual) {
+    if (location.protocol === 'file:') return;
+    lastCheck = Date.now();
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const v = String((await r.json()).version || '').trim();
+      lastCheckOk = Date.now();
+      if (v && v !== VERSION) {
+        newVersion = v;
+        updateFound(manual);
+      } else if (manual) {
+        CS.toast('เป็นรุ่นล่าสุดแล้ว (' + VERSION + ')', 'ok', 3000);
+      }
+    } catch (e) {
+      if (manual) CS.toast('ตรวจอัปเดตไม่ได้ (อินเทอร์เน็ตอาจหลุด) ลองใหม่อีกครั้ง', 'warn');
+    }
+    renderStatus();
+  };
+  const routeActive = () => !CS.$('#route-card').hidden;
+  function updateFound(manual) {
+    // กันโหลดซ้ำไม่จบ: ถ้าเพิ่งโหลดเพื่อรุ่นนี้ไปแล้วแต่ยังได้ไฟล์เก่า (เว็บยังเผยแพร่ไม่เสร็จ) ให้รอแตะเอง
+    let tried = null;
+    try { tried = sessionStorage.getItem(TRIED); } catch (e) { /* ไม่เป็นไร */ }
+    if (!manual && (openSheetEl || routeActive() || tried === newVersion)) {
+      showBanner('มี CarScreen รุ่นใหม่ ' + newVersion + ' แตะ "อัปเดตเลย" เมื่อพร้อม', true);
+      return;
+    }
+    A.applyUpdate();
+  }
+  A.applyUpdate = async function () {
+    if (!newVersion) { A.checkUpdate(true); return; }
+    try { sessionStorage.setItem(TRIED, newVersion); } catch (e) { /* ไม่เป็นไร */ }
+    CS.toast('กำลังอัปเดต CarScreen เป็นรุ่น ' + newVersion + ' …', 'info', 4000);
+    try {
+      const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update();
+    } catch (e) { /* ไม่เป็นไร โหลดใหม่ได้อยู่ดี */ }
+    setTimeout(() => location.reload(), 1200);
+  };
+  setInterval(() => { if (document.visibilityState === 'visible') A.checkUpdate(false); }, CHECK_EVERY);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastCheck > 20000) A.checkUpdate(false);
+  });
 
   /* ---------- เริ่ม ---------- */
   function init() {
     CS.$('#app-version').textContent = 'CarScreen ' + VERSION;
     applyTheme();
+    CS.apps.init();
     CS.layout.init();
-    CS.player.init();
-    CS.library.init();
     CS.map.init();
     updateFsBtn();
 
     if (location.protocol === 'file:') {
-      showBanner('กำลังเปิดไฟล์ตรง ๆ (file://) — GPS, YouTube, แผนที่ และการติดตั้งแอปจะใช้ไม่ได้ ต้องเปิดผ่านเว็บ HTTPS (ดู README ข้อ 2)');
+      showBanner('กำลังเปิดไฟล์ตรง ๆ (file://) — GPS, แผนที่ และการติดตั้งแอปจะใช้ไม่ได้ ต้องเปิดผ่านเว็บ HTTPS (ดู README ข้อ 2)');
     } else if (window.CS_INSECURE) {
       showBanner('กำลังเปิดผ่าน http:// — GPS, การติดตั้งแอป และกันจอดับใช้ได้เฉพาะ HTTPS (ดู README ข้อ 2)');
     }
-
-    const shared = CS.library.handleShare();
-    if (!shared) CS.library.restore();
-    else CS.layout.showBars();
 
     A.requestWake();
     CS.layout.showBars();
@@ -212,6 +245,9 @@
     if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').catch(err => console.warn('[CarScreen] service worker', err));
     }
+    // ได้รุ่นที่ต้องการแล้ว ล้างเครื่องหมายกันโหลดซ้ำ แล้วตรวจรุ่นใหม่ครั้งแรกหลังเปิดแอป 3 วินาที
+    try { if (sessionStorage.getItem(TRIED) === VERSION) sessionStorage.removeItem(TRIED); } catch (e) { /* ไม่เป็นไร */ }
+    setTimeout(() => A.checkUpdate(false), 3000);
   }
 
   init();

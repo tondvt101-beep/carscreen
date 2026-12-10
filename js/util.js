@@ -1,4 +1,4 @@
-/* CarScreen — ตัวช่วยส่วนกลาง: event, การบันทึกข้อมูล, IndexedDB, แจ้งเตือน, คำนวณเวลาพระอาทิตย์ */
+/* CarScreen — ตัวช่วยส่วนกลาง: event, การบันทึกข้อมูล, แจ้งเตือน, คำนวณเวลาพระอาทิตย์ */
 (function () {
   'use strict';
   const CS = window.CS = window.CS || {};
@@ -17,13 +17,6 @@
   CS.debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
   /* ---------- รูปแบบตัวเลข ---------- */
-  CS.fmtTime = sec => {
-    if (!isFinite(sec) || sec < 0) return '';
-    sec = Math.floor(sec);
-    const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
-    const pad = n => String(n).padStart(2, '0');
-    return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
-  };
   CS.fmtDist = m => (m < 1000 ? `${Math.round(m)} ม.` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} กม.`);
   CS.fmtDur = ms => {
     const min = Math.max(1, Math.round(ms / 60000));
@@ -31,16 +24,6 @@
     const h = Math.floor(min / 60), m = min % 60;
     return m ? `${h} ชม. ${m} นาที` : `${h} ชม.`;
   };
-
-  /* ---------- โหลดสคริปต์จาก CDN ครั้งเดียว ---------- */
-  const scriptCache = {};
-  CS.loadScript = src => scriptCache[src] || (scriptCache[src] = new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = src; s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => { delete scriptCache[src]; s.remove(); reject(new Error('โหลดสคริปต์ไม่ได้: ' + src)); };
-    document.head.appendChild(s);
-  }));
 
   /* ---------- แจ้งเตือนบนจอ ---------- */
   CS.toast = (msg, type = 'info', ms = 5000) => {
@@ -58,9 +41,9 @@
   const KEY = 'carscreen.v1';
   const DEFAULTS = {
     mode: 'pip',          // pip | split | single
-    main: 'video',        // จอหลักในโหมด pip / single: video | map
+    main: 'map',          // จอหลักในโหมด pip / single: apps | map (ขับรถ: แผนที่เป็นจอหลัก)
     splitRatio: 0.5,      // สัดส่วนจอซ้าย (หรือบนเมื่อแนวตั้ง)
-    splitSwap: false,     // false = วิดีโอซ้าย/บน
+    splitSwap: false,     // false = ปุ่มแอปซ้าย/บน
     small: { corner: 'br', size: 1, hidden: false },  // มุม tl tr bl br, ขนาด 0 1 2 = เล็ก กลาง ใหญ่
     theme: 'dark',
     night: 'auto',        // auto | day | night
@@ -68,90 +51,39 @@
     traffic: false,
     follow: true,
     camera: null,         // {lat, lng, zoom}
-    volume: 1,
-    muted: false,
-    loop: 'off',          // off | all | one
-    current: null,        // รายการที่เล่นล่าสุด
-    streams: [],          // [{name, url}]
-    yt: [],               // [{url, videoId, listId, start, title}]
-    recentFiles: [],      // [{name, size, type, lastModified}]
-    playlists: [],        // รายชื่อไฟล์ .m3u ที่นำเข้า (ตัวช่องอยู่ใน IndexedDB)
-    positions: {}         // จุดที่ดูค้างไว้ key -> {t, d, ts}
+    apps: null            // รหัสแอปบนปุ่ม เรียงตามลำดับ (null = ใช้ชุดเริ่มต้นใน apps.js)
   };
+  // ข้อมูลของเครื่องเล่นวิดีโอเดิม (ก่อน 1.1.0) ที่ไม่ใช้แล้ว ลบทิ้งตอนโหลด
+  const OLD_KEYS = ['volume', 'muted', 'loop', 'current', 'streams', 'yt', 'recentFiles', 'playlists', 'positions'];
 
   function loadState() {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    const old = OLD_KEYS.some(k => k in saved);
+    OLD_KEYS.forEach(k => { delete saved[k]; });
+    if (saved.main === 'video') saved.main = 'map';           // เดิมวิดีโอเป็นจอหลัก → ให้แผนที่เป็นจอหลัก
     const st = Object.assign({}, JSON.parse(JSON.stringify(DEFAULTS)), saved);
     st.small = Object.assign({}, DEFAULTS.small, saved.small || {});
-    ['streams', 'yt', 'recentFiles', 'playlists'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
-    if (!st.positions || typeof st.positions !== 'object') st.positions = {};
+    if (!Array.isArray(st.apps)) st.apps = null;
     if (!['pip', 'split', 'single'].includes(st.mode)) st.mode = 'pip';
-    if (!['video', 'map'].includes(st.main)) st.main = 'video';
+    if (!['apps', 'map'].includes(st.main)) st.main = 'map';
+    if (old) {
+      // รายชื่อช่อง .m3u ของรุ่นเดิมเก็บใน IndexedDB: ลบฐานข้อมูลนั้นทิ้ง
+      try { window.indexedDB && indexedDB.deleteDatabase('carscreen'); } catch (e) { /* ไม่เป็นไร */ }
+      setTimeout(() => writeNow(), 0);
+    }
     return st;
   }
   CS.state = loadState();
   CS.DEFAULTS = DEFAULTS;
 
   function writeNow() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(CS.state));
-    } catch (e) {
-      // เต็ม: ตัดจุดที่ดูค้างไว้เก่า ๆ ออกครึ่งหนึ่งแล้วลองใหม่
-      try {
-        const keys = Object.keys(CS.state.positions).sort((a, b) => CS.state.positions[a].ts - CS.state.positions[b].ts);
-        keys.slice(0, Math.ceil(keys.length / 2)).forEach(k => delete CS.state.positions[k]);
-        localStorage.setItem(KEY, JSON.stringify(CS.state));
-      } catch (e2) { console.warn('[CarScreen] บันทึกไม่ได้', e2); }
-    }
+    try { localStorage.setItem(KEY, JSON.stringify(CS.state)); }
+    catch (e) { console.warn('[CarScreen] บันทึกไม่ได้', e); }
   }
   CS.save = CS.debounce(writeNow, 250);
   CS.saveNow = writeNow;
   CS.resetAll = () => { try { localStorage.removeItem(KEY); } catch (e) { /* ไม่เป็นไร */ } };
-
-  /* จุดที่ดูค้างไว้ของแต่ละคลิป (เก็บไม่เกิน 300 รายการ) */
-  CS.getPos = key => (key && CS.state.positions[key]) || null;
-  CS.setPos = (key, t, d) => {
-    if (!key || !isFinite(t)) return;
-    const p = CS.state.positions;
-    if (d && isFinite(d) && t > d - 8) delete p[key];      // ดูจบแล้ว ไม่ต้องจำ
-    else if (t >= 5) p[key] = { t: Math.floor(t), d: isFinite(d) ? Math.floor(d) : 0, ts: Date.now() };
-    const keys = Object.keys(p);
-    if (keys.length > 300) {
-      keys.sort((a, b) => p[a].ts - p[b].ts).slice(0, keys.length - 300).forEach(k => delete p[k]);
-    }
-    CS.save();
-  };
-
-  /* ---------- IndexedDB สำหรับรายชื่อช่องจากไฟล์ .m3u (ใหญ่เกิน localStorage) ---------- */
-  let dbp = null;
-  function db() {
-    if (dbp) return dbp;
-    dbp = new Promise((resolve, reject) => {
-      if (!window.indexedDB) { reject(new Error('เบราว์เซอร์นี้ไม่มี IndexedDB')); return; }
-      const req = indexedDB.open('carscreen', 1);
-      req.onupgradeneeded = () => { req.result.createObjectStore('playlists', { keyPath: 'id' }); };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-    return dbp;
-  }
-  function tx(mode, fn) {
-    return db().then(d => new Promise((resolve, reject) => {
-      const t = d.transaction('playlists', mode);
-      const store = t.objectStore('playlists');
-      const r = fn(store);
-      t.oncomplete = () => resolve(r && r.result);
-      t.onerror = () => reject(t.error);
-      t.onabort = () => reject(t.error);
-    }));
-  }
-  CS.idb = {
-    put: obj => tx('readwrite', s => s.put(obj)),
-    get: id => tx('readonly', s => s.get(id)),
-    del: id => tx('readwrite', s => s.delete(id)),
-    clear: () => tx('readwrite', s => s.clear())
-  };
 
   /* ---------- เวลาพระอาทิตย์ขึ้น/ตก (สูตรดาราศาสตร์มาตรฐาน แบบเดียวกับ NOAA/SunCalc) ---------- */
   CS.sunTimes = (date, lat, lng) => {
@@ -188,5 +120,6 @@
   /* ---------- ข้อมูลเครื่อง ---------- */
   const ua = navigator.userAgent || '';
   CS.isIOS = /iP(hone|od|ad)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  CS.isAppleWebKit = /AppleWebKit/.test(ua) && /Apple/.test(navigator.vendor || '') && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  CS.isAndroid = /Android/i.test(ua);
+  CS.isStandalone = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
 })();
