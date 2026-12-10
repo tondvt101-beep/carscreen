@@ -1,11 +1,11 @@
 /*
- * CarScreen 3 — เริ่มแอป: หน้าปุ่มแอป, หน้าต่าง sheet, ใช้ใน Safari เท่านั้น, กันจอดับ, อัปเดตอัตโนมัติ, Service Worker
+ * CarScreen 3 — เริ่มแอป: หน้าปุ่มแอป, หน้าต่าง sheet, กั้นเบราว์เซอร์อื่น, กันจอดับ, อัปเดตอัตโนมัติ, Service Worker
  */
 (function () {
   'use strict';
   const CS = window.CS, st = CS.state;
   const A = CS.app = {};
-  const VERSION = '3.0.1';   // เปลี่ยนด้วย node tools/bump.js <รุ่น> (แก้ version.json + sw.js พร้อมกัน)
+  const VERSION = '3.1.0';   // เปลี่ยนด้วย node tools/bump.js <รุ่น> (แก้ version.json + sw.js พร้อมกัน)
 
   /* ---------- หน้าต่างเต็มจอ (sheet) — ปุ่มย้อนกลับของ Android ปิดได้ ---------- */
   let openSheetEl = null;
@@ -27,20 +27,20 @@
   };
   window.addEventListener('popstate', () => { if (openSheetEl) A.closeSheet(true); });
 
-  /* ---------- ใช้ใน Safari เท่านั้น (ผู้ใช้ 10 ธ.ค. 2026: "ให้ใช้ได้แค่ Safari ได้แค่นั้นครับ") ----------
-     iPhone เปิดจากไอคอนเว็บแอปบนหน้าจอโฮม หรือจาก Chrome/แอปอื่น: หน้า YouTube ที่เปิดจากตรงนั้นใช้การล็อกอิน Premium ของ Safari ไม่ได้
-     (เว็บแอปบนหน้าจอโฮม/เบราว์เซอร์อื่นเก็บคุกกี้แยกจาก Safari) จึงขึ้นหน้าให้ไปเปิดใน Safari
-     ปุ่มเปิดใน Safari ใช้ลิงก์ x-safari-https:// (iOS 17 ขึ้นไป) ถ้าเปิดไม่ได้ หน้าเดิมยังบอกที่อยู่ให้พิมพ์เอง
-     ข้อมูลในเว็บแอปไม่ตามไป Safari (เก็บแยกกัน) มีแค่รายการปุ่ม ตั้งใหม่ใน Safari ได้
+  /* ---------- ไอคอนบนหน้าจอโฮม (แอปเต็มจอ) หรือ Safari: ใช้ได้ทั้งคู่ ----------
+     ผู้ใช้ 10 ธ.ค. 2026 (3.1.0): "การใช้งานไม่ใช่แบบนี้ ให้ใช้ Safari ในแอปเราไง" แทนคำสั่งเดิม "ให้ใช้ได้แค่ Safari"
+     ไอคอน CarScreen เปิดเป็นแอปเต็มจอ แตะ YouTube แล้ว iOS เปิด youtube.com ในหน้าต่าง Safari ภายในแอป
+     (หน้าต่าง Safari ภายในแอปอาจเก็บการล็อกอินแยกจากแอป Safari: ถ้ายังไม่ล็อกอิน ผู้ใช้ล็อกอิน Premium ในหน้านั้น)
+     กั้นเฉพาะเบราว์เซอร์อื่นบน iPhone (Chrome, หน้าเว็บในแอป LINE/Facebook) ให้ไปเปิดใน Safari
+     ปุ่มเปิดใน Safari ใช้ลิงก์ x-safari-https:// (iOS 17 ขึ้นไป) ถ้าเปิดไม่ได้ มีปุ่มคัดลอกลิงก์
      คอม/แอนดรอยด์ ไม่บังคับ (ใช้ทดสอบ) */
   const APP_URL = location.origin + location.pathname.replace(/index\.html$/, '');
-  A.needSafari = () => CS.isIOS && (CS.isStandalone() || !CS.isIOSSafari());
+  A.needSafari = () => CS.isIOS && !CS.isStandalone() && !CS.isIOSSafari();
   function showSafariGate() {
     const gate = CS.$('#safari-only');
     gate.hidden = false;
     CS.$('#gate-url').textContent = APP_URL.replace(/^https?:\/\//, '');
     CS.$('#gate-safari').href = 'x-safari-' + APP_URL;                       // ลิงก์ให้แตะเอง (ไม่ใช้ location.href จากสคริปต์)
-    CS.$$('.gate-icon').forEach(li => { li.hidden = !CS.isStandalone(); });   // เปิดจาก Chrome/แอปอื่น ไม่มีไอคอนให้ลบ
   }
   A.showSafariGate = showSafariGate;
   /* แตะปุ่มเปิดใน Safari: ลิงก์พาไปเอง ตรงนี้แค่เฝ้าดูว่าออกจากหน้านี้ไหม ถ้าไม่ไป บอกให้ใช้ปุ่มคัดลอกลิงก์ */
@@ -97,9 +97,9 @@
       'ขอไม่สำเร็จ (' + wakeState.replace('error:', '') + ')';
     const rows = [
       ['การเชื่อมต่อ', window.CS_INSECURE ? 'ไม่ใช่ HTTPS — กันจอดับและการอัปเดตใช้ไม่ได้' : 'HTTPS ปลอดภัย'],
-      ['เปิดใน', A.needSafari() ? 'ไม่ใช่ Safari — ให้เปิดใน Safari' : CS.isIOS ? 'Safari' : 'เบราว์เซอร์ (คอม/แอนดรอยด์)'],
+      ['เปิดใน', A.needSafari() ? 'เบราว์เซอร์อื่น — ให้เปิดจากไอคอนหรือ Safari' : CS.isStandalone() ? 'แอป CarScreen (ไอคอนบนหน้าจอโฮม)' : CS.isIOS ? 'Safari' : 'เบราว์เซอร์ (คอม/แอนดรอยด์)'],
       ['กันจอดับ', wake],
-      ['ปุ่มแอป', CS.apps.list().length + ' ปุ่ม · YouTube เปิดเป็นหน้าเว็บใน Safari'],
+      ['ปุ่มแอป', CS.apps.list().length + ' ปุ่ม · YouTube เปิดในหน้าต่าง Safari ภายในแอป'],
       ['อัปเดต', 'รุ่น ' + VERSION + (newVersion ? ' · มีรุ่นใหม่ ' + newVersion : '') + (lastCheckOk ? ' · ตรวจล่าสุด ' + new Date(lastCheckOk).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '')]
     ];
     box.innerHTML = rows.map(r => `<div><b>${CS.esc(r[0])}</b>${CS.esc(r[1])}</div>`).join('');

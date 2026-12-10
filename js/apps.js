@@ -2,7 +2,7 @@
  * CarScreen 3 — หน้าปุ่มแอป (ผู้ใช้ 10 ธ.ค. 2026: "ให้ทำเป็นเบราเซอร์เพื่อเลือกหาแอปในโทรสับถ้ายูทูปให้เป็นแบบของเราเซอ"
  *               แล้วเลือก "ปุ่มแอป + YouTube หน้าเว็บจริง")
  *
- * YouTube: เปิดหน้า youtube.com จริงใน Safari (บัญชี Premium ที่ล็อกอินใน Safari) ผ่าน go.html
+ * YouTube: เปิดหน้า youtube.com จริงผ่าน go.html (แอปเต็มจอจากไอคอน = หน้าต่าง Safari ภายในแอป · ใน Safari = แท็บเดิม)
  *   iPhone เด้งไปแอป YouTube เฉพาะตอนผู้ใช้แตะลิงก์ youtube.com เอง (Universal Link)
  *   ปุ่มจึงพาไป go.html ในเว็บเราเอง แล้ว go.html เปลี่ยนหน้าไป youtube.com ด้วยสคริปต์ (ไม่ได้มาจากการแตะ) Safari จึงเปิดเป็นหน้าเว็บ
  * แอปอื่น: URL scheme ของแอป (Safari ถาม "เปิดในแอป …?" ถ้าเครื่องไม่มีแอป Safari แจ้งว่าที่อยู่ไม่ถูกต้อง → ติดตั้งในหน้าแก้ปุ่ม)
@@ -19,7 +19,7 @@
   const DEFAULT_APPS = ['youtube', 'netflix', 'spotify', 'tiktok'];   // ผู้ใช้เลือกไว้ 10 ธ.ค. 2026 (รุ่น 1.1)
   const KIND = { video: 'วิดีโอ', audio: 'เพลง', short: 'คลิปสั้น', chat: 'แชต', social: 'โซเชียล' };
 
-  /* web = เปิดหน้าเว็บใน Safari ผ่าน go.html (ไม่เด้งไปแอป) · ios = URL scheme ของแอป · site = เว็บของแอป (คอมใช้ทดสอบ) */
+  /* web = เปิดหน้าเว็บผ่าน go.html (ไม่เด้งไปแอป YouTube) · ios = URL scheme ของแอป · site = เว็บของแอป (คอมใช้ทดสอบ) */
   const CATALOG = {
     youtube:  { name: 'YouTube',       kind: 'video',  bg: '#ff0033', fg: '#fff',    glyph: '▶︎', web: 'go.html?to=youtube', site: 'https://www.youtube.com/', store: 'https://apps.apple.com/th/app/youtube/id544007664' },
     netflix:  { name: 'Netflix',       kind: 'video',  bg: '#000000', fg: '#e50914', glyph: 'N',  ios: 'nflx://',         site: 'https://www.netflix.com/',    store: 'https://apps.apple.com/th/app/netflix/id363590051' },
@@ -54,7 +54,7 @@
     grid.innerHTML = ids.map(id => {
       const a = CATALOG[id];
       const tgt = newTab(a) ? ' target="_blank" rel="noopener"' : '';
-      const sub = a.web ? '<span class="app-sub">เว็บใน Safari</span>' : '';
+      const sub = a.web ? '<span class="app-sub">Safari ในแอป</span>' : '';
       return `<a class="app-btn" href="${CS.esc(P.href(a))}" data-app="${id}"${tgt} draggable="false">${icon(a)}<span class="app-name">${CS.esc(a.name)}</span>${sub}</a>`;
     }).join('');
     CS.$('#apps-empty').hidden = ids.length > 0;
@@ -90,7 +90,7 @@
     const wide = tileW / h >= 1.7;
     grid.classList.toggle('wide', wide);
     const tile = Math.min(tileW, h);
-    const tight = !wide && h < 150;                  // ปุ่มเตี้ย: ซ่อนคำว่า เว็บใน Safari ให้ชื่อแอปมีที่
+    const tight = !wide && h < 150;                  // ปุ่มเตี้ย: ซ่อนคำว่า Safari ในแอป ให้ชื่อแอปมีที่
     grid.classList.toggle('tight', tight);
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const fs = clamp(tile * (wide ? 0.15 : 0.13), 15, 26);
@@ -106,7 +106,7 @@
     return `<div class="row app-row" data-id="${id}">${icon(a, 'ic app-ic')}<div class="main"><div class="t">${CS.esc(a.name)}</div><div class="s">${sub}</div></div>${buttons}</div>`;
   }
   function subText(a) {
-    const how = a.web ? 'เปิดหน้าเว็บใน Safari' : CS.esc(KIND[a.kind] || '') + ' · เปิดแอป';
+    const how = a.web ? 'เปิดในหน้าต่าง Safari ภายในแอป' : CS.esc(KIND[a.kind] || '') + ' · เปิดแอป';
     return how + ' · <a class="store-link" href="' + CS.esc(a.store) + '" target="_blank" rel="noopener">ติดตั้ง/อัปเดตแอป</a>';
   }
   function renderEditor() {
@@ -146,7 +146,7 @@
     grid.addEventListener('click', e => {
       const btn = e.target.closest('.app-btn');
       const a = btn && CATALOG[btn.dataset.app];
-      if (a) CS.toast(a.web ? 'กำลังเปิด ' + a.name + ' ใน Safari …' : 'กำลังเปิดแอป ' + a.name + ' …', 'info', 2500);
+      if (a) CS.toast(a.web ? 'กำลังเปิด ' + a.name + ' …' : 'กำลังเปิดแอป ' + a.name + ' …', 'info', 2500);
     });
     // กดค้างที่ปุ่มไม่ให้ขึ้นเมนูลิงก์ของเบราว์เซอร์ (กันเปิดแท็บใหม่โดยไม่ตั้งใจ)
     grid.addEventListener('contextmenu', e => { if (e.target.closest('.app-btn')) e.preventDefault(); });

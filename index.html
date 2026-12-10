@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="ปุ่มเปิดแอปสำหรับใช้ในรถ YouTube เปิดเป็นหน้าเว็บใน Safari บน iPhone">
+<meta name="description" content="ปุ่มเปิดแอปสำหรับใช้ในรถ YouTube เปิดในหน้าต่าง Safari ภายในแอป บน iPhone">
+<!-- เปิดจากไอคอนบนหน้าจอโฮมเป็นแอปเต็มจอ (ผู้ใช้ 10 ธ.ค. 2026: "การใช้งานไม่ใช่แบบนี้ ให้ใช้ Safari ในแอปเราไง") -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CarScreen">
 <title>CarScreen</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -36,7 +41,7 @@
 </svg>
 
 <!-- จอหลัก (3.0.0): ปุ่มแอปใหญ่ ๆ พื้นดำ ปุ่มแคปซูลขาวมุมขวาบน (แบบ B)
-     YouTube = หน้าเว็บ youtube.com ใน Safari (ผ่าน go.html ไม่เด้งไปแอป) · แอปอื่น = เปิดแอปจริง · ขนาดปุ่มคำนวณใน js/apps.js -->
+     YouTube = หน้าเว็บ youtube.com ในหน้าต่าง Safari ภายในแอป (ผ่าน go.html ไม่เด้งไปแอป YouTube) · แอปอื่น = เปิดแอปจริง · ขนาดปุ่มคำนวณใน js/apps.js -->
 <main id="home">
   <header class="topbar">
     <div class="brand">CarScreen</div>
@@ -47,14 +52,15 @@
   </header>
   <div id="apps-grid" class="apps-grid" aria-label="แอป"></div>
   <div id="apps-empty" class="apps-empty" hidden>ยังไม่มีปุ่มแอป แตะ <b>แก้ปุ่ม</b> เพื่อเพิ่ม</div>
-  <p class="home-hint">YouTube เปิดเป็นหน้าเว็บใน Safari · กลับมาหน้านี้: แตะ ‹ ย้อนกลับ ของ Safari</p>
+  <p class="home-hint">YouTube เปิดในหน้าต่าง Safari ภายในแอป · กลับมาหน้านี้: แตะ เสร็จสิ้น หรือ ‹ ย้อนกลับ</p>
 </main>
 
-<!-- เปิดจากไอคอนเว็บแอปบนหน้าจอโฮม หรือจากแอปอื่น: CarScreen ใช้ใน Safari เท่านั้น (YouTube ต้องใช้การล็อกอิน Premium ของ Safari) -->
+<!-- เปิดจากเบราว์เซอร์อื่นบน iPhone (Chrome, หน้าเว็บในแอป LINE/Facebook): ให้เปิดจากไอคอน CarScreen หรือ Safari แทน
+     (ตั้งแต่ 3.1.0 ไอคอนบนหน้าจอโฮมใช้ได้แล้ว ไม่ถูกกั้น) -->
 <section id="safari-only" class="gate" hidden aria-label="ใช้ใน Safari">
   <div class="gate-box">
-    <div class="gate-title">CarScreen ใช้ใน Safari</div>
-    <p>ตรงนี้ไม่ใช่ Safari ถ้าเปิด YouTube จากตรงนี้ จะใช้บัญชี Premium ที่ล็อกอินไว้ใน Safari ไม่ได้ ให้ใช้ CarScreen ใน Safari แทน</p>
+    <div class="gate-title">เปิด CarScreen จากไอคอน หรือ Safari</div>
+    <p>ตรงนี้เป็นเบราว์เซอร์อื่น ไม่ใช่แอป CarScreen หรือ Safari ปุ่มแอปและหน้า YouTube อาจทำงานไม่ถูก ให้เปิดใน Safari แล้วเพิ่ม CarScreen ไปยังหน้าจอโฮม</p>
     <!-- ปุ่มเปิดใน Safari เป็นลิงก์ x-safari-https:// ให้ผู้ใช้แตะเอง (iOS 17 ขึ้นไป) บางเครื่อง/บางรุ่นเปิดจากไอคอนเว็บแอปไม่ได้
          (ผู้ใช้ 10 ธ.ค. 2026 แตะแล้ว "ยังไม่มีไรเลย") จึงมีปุ่มคัดลอกลิงก์ + ขั้นตอนเปิด Safari เองเป็นทางหลักสำรอง -->
     <div class="gate-acts">
@@ -63,8 +69,7 @@
     </div>
     <ol class="limits">
       <li><b>ถ้าแตะ เปิดใน Safari แล้วไม่ไป:</b> แตะ <b>คัดลอกลิงก์</b> › ปัดขึ้นกลับหน้าโฮม › เปิดแอป <b>Safari</b> (เข็มทิศสีฟ้า) › แตะแถบที่อยู่ › <b>วาง</b> › ไป</li>
-      <li class="gate-icon">ลบไอคอนนี้: กดค้างที่ไอคอน › ลบ</li>
-      <li>ถ้าอยากมีไอคอน: ใน Safari แตะ แชร์ › เพิ่มไปยังหน้าจอโฮม แล้วปิด <b>เปิดเป็นเว็บแอป</b> ก่อนกด เพิ่ม (ไอคอนใหม่จะเปิด Safari)</li>
+      <li>ไอคอนบนหน้าจอโฮม: ใน Safari แตะ แชร์ › เพิ่มไปยังหน้าจอโฮม (เปิด <b>เปิดเป็นเว็บแอป</b> ไว้) แล้วกด เพิ่ม ครั้งต่อไปแตะไอคอน CarScreen ได้เลย</li>
     </ol>
     <p class="gate-url">หรือเปิด Safari แล้วพิมพ์ <b id="gate-url"></b></p>
   </div>
@@ -83,7 +88,7 @@
     <div id="apps-more" class="list"></div>
     <h3>วิธีใช้</h3>
     <ul class="limits">
-      <li><b>YouTube</b> เปิดหน้า youtube.com ใน Safari (ไม่เปิดแอป YouTube) ใช้บัญชีที่ล็อกอินใน Safari ถ้าบัญชีนั้นมี Premium ก็ไม่มีโฆษณา</li>
+      <li><b>YouTube</b> เปิดหน้า youtube.com ในหน้าต่าง Safari ภายในแอป (ไม่เปิดแอป YouTube) ถ้ายังไม่ได้ล็อกอิน ให้ล็อกอินบัญชีที่มี Premium ในหน้า YouTube ที่เปิดขึ้น แล้วก็ไม่มีโฆษณา</li>
       <li>แอปอื่น: Safari ถามว่า <b>เปิดในแอป …?</b> ให้แตะ <b>เปิด</b> · ถ้าขึ้นว่าที่อยู่ไม่ถูกต้อง แปลว่าเครื่องยังไม่มีแอปนั้น แตะ ติดตั้ง/อัปเดตแอป ในรายการด้านบน</li>
       <li>เลือกคลิปหรือเพลงให้เรียบร้อยก่อนออกรถ ผู้ขับไม่ควรดูวิดีโอขณะรถวิ่ง</li>
     </ul>
@@ -99,11 +104,11 @@
   </div>
   <div class="sheet-body">
     <h3 id="yt-account">YouTube Premium (ไม่มีโฆษณา)</h3>
-    <p class="note">YouTube เปิดเป็นหน้าเว็บ youtube.com ใน Safari จึงใช้บัญชีที่ล็อกอินไว้ใน Safari ล็อกอินบัญชีที่สมัคร Premium ครั้งเดียว ครั้งต่อไปก็ไม่มีโฆษณา · ล็อกอินกับหน้าของ Google โดยตรง แอปไม่เห็นและไม่เก็บอีเมลหรือรหัสผ่าน</p>
+    <p class="note">YouTube เปิดหน้า youtube.com ในหน้าต่าง Safari ภายในแอป ถ้ายังไม่ได้ล็อกอิน ให้ล็อกอินบัญชีที่สมัคร Premium ในหน้า YouTube ที่เปิดขึ้น แล้วก็ไม่มีโฆษณา · ถ้าเปิดครั้งต่อไปแล้วต้องล็อกอินอีก ให้ล็อกอินซ้ำ (หน้าต่าง Safari ภายในแอปอาจเก็บการล็อกอินแยกจากแอป Safari) · ล็อกอินกับหน้าของ Google โดยตรง แอปไม่เห็นและไม่เก็บอีเมลหรือรหัสผ่าน</p>
     <ol class="limits">
       <li>แตะ <b>ล็อกอิน YouTube</b> ด้านล่าง แล้วเลือกบัญชีที่มี Premium (พิมพ์รหัสผ่านเองในหน้าของ Google)</li>
       <li>ดูโลโก้มุมซ้ายบนของ YouTube: ต้องขึ้นว่า <b>YouTube Premium</b> ถ้าขึ้นแค่ <b>YouTube</b> แปลว่าบัญชีนี้ไม่มี Premium ให้แตะรูปโปรไฟล์มุมขวาบน › สลับบัญชี</li>
-      <li>กลับมาหน้าปุ่ม: แตะ ‹ ย้อนกลับ ของ Safari</li>
+      <li>กลับมาหน้าปุ่ม: แตะ <b>เสร็จสิ้น</b> มุมบน หรือ ‹ ย้อนกลับ</li>
     </ol>
     <a class="btn primary wide" id="yt-login" href="go.html?to=login"><svg><use href="#i-user"/></svg><span class="lbl">ล็อกอิน YouTube</span></a>
     <p class="note">Premium ไม่ตัดช่วงที่ผู้สร้างคลิปพูดโฆษณาสปอนเซอร์เอง · ออกจากระบบ: ใน YouTube แตะรูปโปรไฟล์ › ออกจากระบบ</p>
@@ -115,7 +120,7 @@
     <button class="btn wide" data-act="check-update"><svg><use href="#i-update"/></svg><span class="lbl">ตรวจอัปเดตตอนนี้</span></button>
     <h3>ข้อจำกัดที่ควรรู้</h3>
     <ul class="limits">
-      <li>ใช้ใน Safari เท่านั้น เปิดจากไอคอนเว็บแอปบนหน้าจอโฮม YouTube จะใช้บัญชี Premium ของ Safari ไม่ได้ · ถ้าอยากมีไอคอน: Safari › แชร์ › เพิ่มไปยังหน้าจอโฮม แล้วปิด <b>เปิดเป็นเว็บแอป</b></li>
+      <li>ใช้จากไอคอน CarScreen บนหน้าจอโฮม (แอปเต็มจอ) หรือใน Safari ก็ได้ · เพิ่มไอคอน: Safari › แชร์ › เพิ่มไปยังหน้าจอโฮม (เปิด <b>เปิดเป็นเว็บแอป</b> ไว้)</li>
       <li>CarPlay: Apple ไม่ให้เว็บหรือ Safari ขึ้นบนจอรถ ภาพดูบน iPhone ส่วนเสียงออกลำโพงรถผ่าน CarPlay</li>
       <li>เว็บเปิดแอปในมือถือให้เองได้แค่แอปที่อยู่ในรายการ (iPhone ไม่ให้เว็บอ่านว่าเครื่องมีแอปอะไรบ้าง) อยากได้แอปอื่นบอกได้</li>
       <li>เลือกคลิปให้เรียบร้อยก่อนออกรถ ผู้ขับไม่ควรดูวิดีโอขณะรถวิ่ง</li>

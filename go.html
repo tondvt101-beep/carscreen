@@ -18,7 +18,7 @@
 </head>
 <body>
 <div>
-  <p id="msg">กำลังเปิดหน้าเว็บใน Safari …</p>
+  <p id="msg">กำลังเปิดหน้าเว็บ …</p>
   <!-- ไม่มีลิงก์ตรงไป youtube.com: ถ้าผู้ใช้แตะเอง iPhone อาจเด้งไปแอป YouTube · ลองใหม่ = โหลดหน้านี้ซ้ำ แล้วสคริปต์พาไปเอง -->
   <p class="small"><a id="retry" href="">ถ้ายังไม่เปิด แตะ ลองใหม่</a> · <a href="./">กลับ CarScreen</a></p>
   <noscript><p>ต้องเปิด JavaScript ใน Safari หรือพิมพ์ www.youtube.com ในแถบที่อยู่เอง</p></noscript>
@@ -28,8 +28,11 @@
  * CarScreen — ทางผ่านไปหน้าเว็บ (ใช้กับปุ่ม YouTube และปุ่มล็อกอิน)
  * iPhone เปิดแอป YouTube แทน Safari เฉพาะตอนผู้ใช้แตะลิงก์ youtube.com เอง (Universal Link)
  * ปุ่มใน CarScreen จึงพามาหน้านี้ (เว็บเดียวกัน ไม่เด้งแอป) แล้วหน้านี้เปลี่ยนไปเว็บปลายทางด้วยสคริปต์
- * ซึ่งไม่ได้มาจากการแตะ Safari จึงเปิดเป็นหน้าเว็บ ใช้การล็อกอิน (Premium) ของ Safari
- * replace = ไม่เก็บหน้านี้ในประวัติ กด ย้อนกลับ จาก YouTube แล้วกลับถึงหน้าปุ่ม CarScreen ทันที
+ * ซึ่งไม่ได้มาจากการแตะ จึงเปิดเป็นหน้าเว็บ
+ * - แอปเต็มจอ (ไอคอนบนหน้าจอโฮม): youtube.com อยู่นอกขอบเขตแอป iOS เปิดในหน้าต่าง Safari ภายในแอป (มีปุ่ม เสร็จสิ้น)
+ *   ปิดหน้าต่างนั้นแล้วกลับมาหน้านี้ หน้านี้พากลับหน้าปุ่มเอง (ดูสถานะ ออก → กลับ ด้านล่าง)
+ * - ใน Safari: replace = ไม่เก็บหน้านี้ในประวัติ กด ย้อนกลับ จาก YouTube แล้วกลับถึงหน้าปุ่ม
+ * ยังไม่ได้ยืนยันบน iPhone จริง (ทดสอบแบบจำลองเท่านั้น)
  * ปลายทางกำหนดตายตัวในรายการนี้เท่านั้น (ไม่รับที่อยู่อื่นจากลิงก์ กันคนใช้หน้านี้พาไปเว็บแปลกปลอม)
  */
 (function () {
@@ -40,7 +43,28 @@
   var m = /[?&]to=([a-z]+)(?=&|$)/.exec(location.search);
   var site = m && Object.prototype.hasOwnProperty.call(SITES, m[1]) ? SITES[m[1]] : null;
   if (!site) { location.replace('./'); return; }
-  document.getElementById('msg').textContent = 'กำลังเปิด ' + site.name + ' ใน Safari …';
+  var msg = document.getElementById('msg');
+  msg.textContent = 'กำลังเปิด ' + site.name + ' …';
+  // แอปเต็มจอ: ผูกตัวฟังก่อนเปลี่ยนหน้า (Codex P2) จำว่าหน้านี้ถูกบัง/ซ่อนแล้ว (ออก) พอกลับมาเห็นอีกครั้ง (กลับ) พาไปหน้าปุ่มครั้งเดียว
+  // กันกรณี iOS ไม่ส่งเหตุการณ์ ออก: ถ้ากลับมาได้โฟกัสหลังเปิดไปแล้ว 1.5 วินาที ก็ถือว่ากลับแล้ว
+  var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+  var done = false;
+  var home = function () { if (!done) { done = true; location.replace('./'); } };
+  if (standalone) {
+    var t0 = Date.now(), left = false;
+    var away = function () { left = true; };
+    var back = function () {
+      if (document.visibilityState !== 'visible') return;
+      if (left || Date.now() - t0 > 1500) home();
+    };
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') away(); else back(); });
+    window.addEventListener('blur', away);
+    window.addEventListener('focus', back);
+    // ถ้าค้างอยู่หน้านี้ บอกทางกลับเอง
+    setTimeout(function () { if (!done) msg.textContent = 'ปิดหน้า ' + site.name + ' แล้ว? แตะ กลับ CarScreen ด้านล่าง'; }, 4000);
+  }
+  // กลับมาที่หน้านี้จากประวัติ (ย้อนกลับ ที่เก็บหน้าไว้ในแคช): ไปหน้าปุ่มเลย ไม่เปิดเว็บซ้ำ
+  window.addEventListener('pageshow', function (e) { if (e.persisted) home(); });
   location.replace(site.url);
 })();
 </script>
