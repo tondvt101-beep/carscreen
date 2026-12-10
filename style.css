@@ -231,6 +231,7 @@ body.bars #speed { top: calc(var(--topbar-h) + 10px); }
   transition: background .15s, transform .08s;
 }
 .btn svg { width: 30px; height: 30px; }
+a.btn { text-decoration: none; }               /* ลิงก์ที่หน้าตาเป็นปุ่ม (ล็อกอิน YouTube, เปิดในแอป YouTube) */
 .btn:active { transform: scale(.95); }
 .btn.on { background: var(--accent); color: var(--accent-ink); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); font-weight: 700; }

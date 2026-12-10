@@ -33,6 +33,7 @@
   const READY_MS = 15000;
 
   let player = null, readyP = null, state = -1;
+  let playerGen = 0;                         // เพิ่มทุกครั้งที่ปิดตัวเล่นเดิม (ตัวเล่นที่โหลดค้างจากรอบก่อนไม่ถูกสร้าง)
   let current = null;                        // คลิปที่เลือกอยู่ {id, t, c, d}
   let list = [], listKind = 'history';
   let queue = [];                            // ลำดับเล่นต่อ = รายการตอนที่ผู้ใช้แตะเลือก (หน้ารายการเปลี่ยนก็ไม่กระทบ)
@@ -213,9 +214,11 @@
   /* ---------- ตัวเล่น ---------- */
   function ensurePlayer() {
     if (readyP) return readyP;
+    const gen = playerGen;
     readyP = new Promise((resolve, reject) => {
-      const fail = err => { readyP = null; reject(err); };
+      const fail = err => { if (gen === playerGen) readyP = null; reject(err); };
       const create = () => {
+        if (gen !== playerGen) { reject(new Error('reset')); return; }   // ระหว่างรอสคริปต์ ผู้ใช้กดล็อกอิน (ตัวเล่นถูกปิดไปแล้ว)
         const vars = { playsinline: 1, rel: 0, iv_load_policy: 3, fs: 1 };
         if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
         try {
@@ -253,11 +256,14 @@
     showErr(null);
     showIdle(false);
     showHint(false);
+    const gen = playerGen;
     try { await waitPlayer(); }
     catch (e) {
+      if (gen !== playerGen) return;                        // ระหว่างรอ ตัวเล่นถูกปิดเพื่อล็อกอิน หน้าจอแสดง ดูต่อ อยู่แล้ว
       showIdle(true, 'โหลดตัวเล่น YouTube ไม่ได้ ตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วแตะคลิปอีกครั้ง');
       return;
     }
+    if (gen !== playerGen) return;                          // ระหว่างรอ ตัวเล่นถูกปิดเพื่อล็อกอิน
     if (!current || current.id !== v.id) return;           // ระหว่างรอ ผู้ใช้เลือกคลิปอื่นไปแล้ว
     autoPaused = false;
     try { player.loadVideoById({ videoId: current.id, startSeconds: start }); }
@@ -443,6 +449,33 @@
   Y.refreshSettings = () => keyStatus();
   Y.statusText = () => (st.ytKey ? 'มีกุญแจแล้ว · ' + Y.quotaText() : 'ยังไม่มีกุญแจ (ค้นหาไม่ได้ เล่นจากรายการล่าสุดได้)');
 
+  /* ---------- ล็อกอินบัญชี YouTube (1.2.1, ผู้ใช้ 10 ธ.ค.: "ล็อคอินยูทูปในแอปเราสิ" ให้ Premium ไม่มีโฆษณา) ----------
+     แอปบนหน้าจอโฮม iPhone (iOS 12.2+) เปิดลิงก์นอกแอปในหน้าต่างในแอป ที่ใช้คุกกี้ชุดเดียวกับแอป
+     (แยกจาก Safari) จึงล็อกอินที่นี่ ไม่ใช่ใน Safari · ลิงก์ใช้ target=_blank: หน้าแอปเดิมคืนกลับเมื่อปิดหน้าต่างนั้น
+     (ไม่ใส่ _blank แอปจะโหลดใหม่) ที่มา https://firt.dev/ios-12.2/ · เปิดแอปในแท็บ Safari = แท็บใหม่ คุกกี้ชุดเดียวกัน
+     ตัวเล่นที่ฝัง (youtube.com ในเว็บเรา) อ่านคุกกี้ได้เมื่อผู้ใช้ปิด "ป้องกันการติดตามข้ามไซต์" เท่านั้น
+     ตัวเล่นที่โหลดไว้ก่อนล็อกอินยังไม่รู้ จึงปิดตัวเล่นเดิม คลิปถัดไปสร้างตัวเล่นใหม่ (จำจุดที่ดูไว้ให้กด ดูต่อ)
+     ไม่ส่งอีเมลผู้ใช้ในลิงก์ ผู้ใช้เลือกบัญชีและพิมพ์รหัสผ่านเองในหน้าของ Google */
+  function resetPlayer() {
+    if (!player && !readyP) return;
+    if (player && typeof player.getCurrentTime === 'function') savePos(null, true);   // ตัวเล่นยังไม่พร้อม: เก็บจุดเดิมไว้ ไม่บันทึก 0 ทับ
+    try { if (player && player.destroy) player.destroy(); } catch (e) { /* ไม่เป็นไร */ }
+    playerGen++;
+    player = null; readyP = null; state = -1; autoPaused = false; unlocked = false;
+    const old = document.getElementById('yt-player');
+    if (!old || old.tagName !== 'DIV') {
+      if (old) old.remove();
+      const d = document.createElement('div');
+      d.id = 'yt-player';
+      const box = $('.yt-player-box');
+      box.insertBefore(d, box.firstChild);
+    }
+    showErr(null);
+    showHint(false);
+    showIdle(true);
+  }
+  function loginClick() { resetPlayer(); }   // ลิงก์เปิดหน้าล็อกอินเอง (target=_blank)
+
   /* ---------- เริ่มทำงาน ---------- */
   Y.init = function () {
     if (typeof st.ytKey !== 'string') st.ytKey = '';
@@ -454,6 +487,7 @@
       Y.search(inp.value);
     });
     $('#yt-key-form').addEventListener('submit', e => { e.preventDefault(); $('#yt-key').blur(); Y.saveKey(); });
+    $('#yt-login').addEventListener('click', loginClick);
     $('#yt-list').addEventListener('click', e => {
       const b = e.target.closest('.yt-item');
       if (b) pick(list[+b.dataset.i]);
