@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0f14">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CarScreen">
+<meta name="description" content="ดูวิดีโอและแผนที่ Google Maps พร้อมกันในรถ">
+<title>CarScreen</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script>
+  /* เตือนทันทีถ้าไม่ได้เปิดผ่าน HTTPS (ทำงานแม้สคริปต์อื่นโหลดไม่ได้) */
+  window.CS_INSECURE = (location.protocol === 'file:') || !window.isSecureContext;
+</script>
+</head>
+<body class="bars">
+
+<!-- ไอคอนทั้งหมดของแอป -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5 9 12l10 7z" fill="currentColor"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5l10 7-10 7z" fill="currentColor"/></symbol>
+    <symbol id="i-back10" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.5v4h4"/></g><text x="12.6" y="15.6" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" font-family="Arial, sans-serif">10</text></symbol>
+    <symbol id="i-fwd10" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 3.5v4h-4"/></g><text x="11.4" y="15.6" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" font-family="Arial, sans-serif">10</text></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><path d="M3.5 9h4l5-4v14l-5-4h-4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.5 9h4l5-4v14l-5-4h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-unfull" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19"/><path d="M16 3l3 3-3 3"/><path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5"/><path d="M8 21l-3-3 3-3"/></g></symbol>
+    <symbol id="i-loop1" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19"/><path d="M16 3l3 3-3 3"/><path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5"/><path d="M8 21l-3-3 3-3"/></g><text x="12" y="14.6" font-size="7" font-weight="800" text-anchor="middle" fill="currentColor" font-family="Arial, sans-serif">1</text></symbol>
+    <symbol id="i-pip" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-m-video" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 8v6l5-3z" fill="currentColor"/><rect x="13.5" y="12.5" width="6" height="5" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-m-map" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 6.8a2.7 2.7 0 0 1 2.7 2.7c0 2.1-2.7 4.8-2.7 4.8s-2.7-2.7-2.7-4.8A2.7 2.7 0 0 1 9 6.8z" fill="currentColor"/><rect x="13.5" y="12.5" width="6" height="5" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-m-split" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4v16" stroke="currentColor" stroke-width="2"/><path d="M5 9.5v5l3.5-2.5z" fill="currentColor"/><path d="M17 8.3a2.2 2.2 0 0 1 2.2 2.2c0 1.7-2.2 3.9-2.2 3.9s-2.2-2.2-2.2-3.9A2.2 2.2 0 0 1 17 8.3z" fill="currentColor"/></symbol>
+    <symbol id="i-m-single" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="16" font-size="10" font-weight="800" text-anchor="middle" fill="currentColor" font-family="Arial, sans-serif">1</text></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/></g></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15.5" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></g></symbol>
+    <symbol id="i-follow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></g><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></g></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="M2 13l10 5 10-5"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-size" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></g></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z" fill="currentColor"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></g></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></g><path d="M10 11v6l5-3z" fill="currentColor"/></symbol>
+    <symbol id="i-stream" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-yt" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6l5-3z" fill="currentColor"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.5M3.5 12h.5M3.5 18h.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div id="inset-probe" aria-hidden="true"></div>
+
+<main id="stage">
+  <!-- จอวิดีโอ: element นี้ไม่ถูกย้าย parent เลย เปลี่ยนแค่ตำแหน่ง/ขนาดด้วย CSS -->
+  <section id="video-pane" class="pane is-main" aria-label="วิดีโอ">
+    <video id="video" playsinline webkit-playsinline preload="metadata" x-webkit-airplay="allow"></video>
+    <div id="yt-host" hidden><div id="yt-player"></div></div>
+    <div id="video-empty" class="pane-msg">
+      <div class="pm-title">ยังไม่มีวิดีโอ</div>
+      <div id="video-empty-sub" class="pm-sub">เลือกไฟล์ในเครื่อง ลิงก์สตรีม หรือ YouTube</div>
+      <div id="video-empty-actions" class="pm-actions">
+        <button class="btn primary wide" data-act="open-add"><svg><use href="#i-add"/></svg><span class="lbl">เพิ่มวิดีโอ</span></button>
+      </div>
+    </div>
+    <button id="big-play" class="big-play" hidden><svg><use href="#i-play"/></svg><span>แตะเพื่อเล่น</span></button>
+    <div class="tap-layer" data-pane="video"></div>
+    <div class="small-ctl">
+      <button class="btn" data-act="small-size" aria-label="เปลี่ยนขนาดจอเล็ก"><svg><use href="#i-size"/></svg></button>
+      <button class="btn" data-act="small-hide" aria-label="ซ่อนจอเล็ก"><svg><use href="#i-close"/></svg></button>
+    </div>
+  </section>
+
+  <!-- จอแผนที่ -->
+  <section id="map-pane" class="pane is-small" aria-label="แผนที่">
+    <div id="map-canvas"></div>
+    <div id="map-msg" class="pane-msg" hidden></div>
+    <div class="map-tools">
+      <button class="btn" id="btn-follow" data-act="follow"><svg><use href="#i-follow"/></svg><span class="lbl">ติดตามรถ</span></button>
+      <button class="btn" data-act="open-search"><svg><use href="#i-search"/></svg><span class="lbl">ค้นหา</span></button>
+      <button class="btn" data-act="open-layers"><svg><use href="#i-layers"/></svg><span class="lbl">ชั้นแผนที่</span></button>
+      <button class="btn" id="btn-night" data-act="night"><svg><use href="#i-auto"/></svg><span class="lbl">อัตโนมัติ</span></button>
+    </div>
+    <div id="route-card" hidden>
+      <div class="rc-text">
+        <div id="rc-name" class="rc-name"></div>
+        <div id="rc-info" class="rc-info"></div>
+      </div>
+      <button class="btn primary" data-act="nav-app"><svg><use href="#i-nav"/></svg><span class="lbl">นำทางด้วยแอป Google Maps</span></button>
+      <button class="btn" data-act="clear-route" aria-label="ลบเส้นทาง"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="tap-layer" data-pane="map"></div>
+    <div class="small-ctl">
+      <button class="btn" data-act="small-size" aria-label="เปลี่ยนขนาดจอเล็ก"><svg><use href="#i-size"/></svg></button>
+      <button class="btn" data-act="small-hide" aria-label="ซ่อนจอเล็ก"><svg><use href="#i-close"/></svg></button>
+    </div>
+  </section>
+
+  <div id="divider" hidden><div class="grip"></div></div>
+</main>
+
+<div id="speed" aria-live="off">
+  <div id="speed-num" class="speed-num">—</div>
+  <div id="speed-unit" class="speed-unit">กม./ชม.</div>
+</div>
+
+<!-- แถบบน: โหมดจอ -->
+<header id="topbar" class="bar">
+  <div class="group modes">
+    <button class="btn mode" data-mode="pip-video" aria-label="วิดีโอเต็มจอ แผนที่จอเล็ก"><svg><use href="#i-m-video"/></svg><span class="lbl">วิดีโอ+แผนที่</span></button>
+    <button class="btn mode" data-mode="pip-map" aria-label="แผนที่เต็มจอ วิดีโอจอเล็ก"><svg><use href="#i-m-map"/></svg><span class="lbl">แผนที่+วิดีโอ</span></button>
+    <button class="btn mode" data-mode="split" aria-label="แบ่งครึ่งจอ"><svg><use href="#i-m-split"/></svg><span class="lbl">แบ่งครึ่ง</span></button>
+    <button class="btn mode" data-mode="single" aria-label="จอเดียว"><svg><use href="#i-m-single"/></svg><span class="lbl">จอเดียว</span></button>
+  </div>
+  <div class="spacer"></div>
+  <div class="group">
+    <button class="btn" data-act="swap" aria-label="สลับจอ"><svg><use href="#i-swap"/></svg><span class="lbl">สลับจอ</span></button>
+    <button class="btn" id="btn-restore" data-act="small-show" hidden><svg><use href="#i-pip"/></svg><span class="lbl">แสดงจอเล็ก</span></button>
+    <button class="btn" id="btn-fs" data-act="fullscreen"><svg><use href="#i-full"/></svg><span class="lbl">เต็มจอ</span></button>
+    <button class="btn" data-act="open-settings"><svg><use href="#i-settings"/></svg><span class="lbl">ตั้งค่า</span></button>
+  </div>
+</header>
+
+<!-- แถบล่าง: ควบคุมวิดีโอ -->
+<footer id="bottombar" class="bar">
+  <div class="nowplaying">
+    <span id="np-title" class="np-title">ยังไม่มีวิดีโอ</span>
+    <span id="np-time" class="np-time"></span>
+  </div>
+  <div class="controls">
+    <button class="btn primary" data-act="open-add"><svg><use href="#i-add"/></svg><span class="lbl">เพิ่มวิดีโอ</span></button>
+    <button class="btn" data-act="prev" aria-label="คลิปก่อนหน้า"><svg><use href="#i-prev"/></svg><span class="lbl">ก่อนหน้า</span></button>
+    <button class="btn" data-act="back10" aria-label="ย้อน 10 วินาที"><svg><use href="#i-back10"/></svg><span class="lbl">ย้อน 10</span></button>
+    <button class="btn play" id="btn-play" data-act="toggle" aria-label="เล่น/หยุด"><svg><use href="#i-play"/></svg><span class="lbl">เล่น</span></button>
+    <button class="btn" data-act="fwd10" aria-label="ข้าม 10 วินาที"><svg><use href="#i-fwd10"/></svg><span class="lbl">ข้าม 10</span></button>
+    <button class="btn" data-act="next" aria-label="คลิปถัดไป"><svg><use href="#i-next"/></svg><span class="lbl">ถัดไป</span></button>
+    <button class="btn" id="btn-vol" data-act="open-volume" aria-label="ปรับเสียง"><svg><use href="#i-vol"/></svg><span class="lbl">เสียง</span></button>
+    <button class="btn" id="btn-loop" data-act="loop" aria-label="เล่นวนซ้ำ"><svg><use href="#i-loop"/></svg><span class="lbl">วนซ้ำ: ปิด</span></button>
+    <button class="btn" id="btn-pip" data-act="pip" hidden><svg><use href="#i-pip"/></svg><span class="lbl">ลอยนอกแอป</span></button>
+  </div>
+</footer>
+
+<!-- หน้าเพิ่มวิดีโอ -->
+<section id="sheet-add" class="sheet" hidden aria-label="เพิ่มวิดีโอ">
+  <div class="sheet-head">
+    <div class="sheet-title">เพิ่มวิดีโอ</div>
+    <button class="btn" data-act="close-sheet" aria-label="ปิด"><svg><use href="#i-close"/></svg><span class="lbl">ปิด</span></button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" data-tab="files" role="tab"><svg><use href="#i-file"/></svg>ไฟล์ในเครื่อง / USB / SD</button>
+    <button class="tab" data-tab="streams" role="tab"><svg><use href="#i-stream"/></svg>ลิงก์สตรีม / IPTV</button>
+    <button class="tab" data-tab="yt" role="tab"><svg><use href="#i-yt"/></svg>YouTube</button>
+  </div>
+  <div class="sheet-body">
+    <div class="tabpane" data-pane="files">
+      <div class="row-actions">
+        <label class="btn primary wide" for="file-input"><svg><use href="#i-file"/></svg><span class="lbl">เลือกไฟล์วิดีโอ (เริ่มรายการใหม่)</span></label>
+        <label class="btn wide" id="lbl-append" for="file-append" hidden><svg><use href="#i-add"/></svg><span class="lbl">เพิ่มไฟล์ต่อท้ายรายการ</span></label>
+      </div>
+      <input id="file-input" type="file" accept="video/*" multiple hidden>
+      <input id="file-append" type="file" accept="video/*" multiple hidden>
+      <p class="note">เลือกได้ทีละหลายไฟล์ เล่นต่อกันเป็นเพลย์ลิสต์ (MP4, WebM, MOV และ MKV ถ้าเบราว์เซอร์เล่นได้) ไฟล์ใน USB หรือ SD card ให้เลือกจากหน้าต่างเลือกไฟล์ของเครื่อง</p>
+      <div id="files-list" class="list"></div>
+      <div id="recent-box" hidden>
+        <h3>ไฟล์ล่าสุด</h3>
+        <p class="note warn">เว็บแอปจำตำแหน่งไฟล์ในเครื่องไม่ได้ เปิดแอปใหม่ต้องเลือกไฟล์อีกรอบ จุดที่ดูค้างไว้ยังจำไว้ให้</p>
+        <label class="btn primary wide" for="file-input"><svg><use href="#i-file"/></svg><span class="lbl">เลือกไฟล์อีกครั้ง</span></label>
+        <div id="recent-list" class="list"></div>
+      </div>
+    </div>
+
+    <div class="tabpane" data-pane="streams">
+      <form class="input-row" id="form-stream" autocomplete="off">
+        <input class="input" id="in-stream" type="url" inputmode="url" placeholder="วางลิงก์ .m3u8 หรือ .m3u ที่นี่" enterkeyhint="go">
+        <button class="btn primary" type="submit"><svg><use href="#i-play"/></svg><span class="lbl">เล่น</span></button>
+      </form>
+      <div class="row-actions">
+        <label class="btn wide" for="m3u-input"><svg><use href="#i-list"/></svg><span class="lbl">นำเข้าไฟล์ .m3u (รายชื่อช่อง)</span></label>
+      </div>
+      <input id="m3u-input" type="file" hidden>
+      <p class="note">ลิงก์ต้องขึ้นต้นด้วย https:// และเซิร์ฟเวอร์ต้องอนุญาตให้เว็บดึงวิดีโอ (CORS) ไม่อย่างนั้นแอปจะแจ้งว่าเล่นไม่ได้</p>
+      <div id="playlists-box"></div>
+      <div id="channels-box" hidden>
+        <div class="input-row">
+          <button class="btn" data-act="channels-back"><svg><use href="#i-prev"/></svg><span class="lbl">กลับ</span></button>
+          <input class="input" id="in-channel" type="search" placeholder="ค้นหาช่อง">
+        </div>
+        <select class="input select" id="sel-group"></select>
+        <div id="channels-title" class="list-title"></div>
+        <div id="channels-list" class="list"></div>
+      </div>
+      <h3 id="streams-title">ลิงก์ที่บันทึกไว้</h3>
+      <div id="streams-list" class="list"></div>
+    </div>
+
+    <div class="tabpane" data-pane="yt">
+      <form class="input-row" id="form-yt" autocomplete="off">
+        <input class="input" id="in-yt" type="url" inputmode="url" placeholder="วางลิงก์ YouTube (คลิป, Shorts, Live หรือเพลย์ลิสต์)" enterkeyhint="go">
+        <button class="btn primary" type="submit"><svg><use href="#i-play"/></svg><span class="lbl">เล่น</span></button>
+      </form>
+      <p class="note">Android: เมื่อติดตั้งแอปลงหน้าจอหลักแล้ว กด "แชร์" ในแอป YouTube แล้วเลือก CarScreen ได้เลย · คลิปที่เจ้าของปิดการฝังจะเล่นในแอปนี้ไม่ได้ แอปจะแจ้งแล้วข้ามไปคลิปถัดไป</p>
+      <h3>ลิงก์ YouTube ที่บันทึกไว้</h3>
+      <div id="yt-list" class="list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- หน้าค้นหาสถานที่ -->
+<section id="sheet-search" class="sheet" hidden aria-label="ค้นหาสถานที่">
+  <div class="sheet-head">
+    <form class="input-row grow" id="form-search" autocomplete="off">
+      <input class="input" id="in-search" type="search" placeholder="ค้นหาสถานที่ / ปลายทาง" enterkeyhint="search">
+    </form>
+    <button class="btn" data-act="close-sheet" aria-label="ปิด"><svg><use href="#i-close"/></svg><span class="lbl">ปิด</span></button>
+  </div>
+  <div class="sheet-body">
+    <div id="search-status" class="note"></div>
+    <div id="search-list" class="list"></div>
+  </div>
+</section>
+
+<!-- หน้าตั้งค่า -->
+<section id="sheet-settings" class="sheet" hidden aria-label="ตั้งค่า">
+  <div class="sheet-head">
+    <div class="sheet-title">ตั้งค่า</div>
+    <button class="btn" data-act="close-sheet" aria-label="ปิด"><svg><use href="#i-close"/></svg><span class="lbl">ปิด</span></button>
+  </div>
+  <div class="sheet-body">
+    <h3>ธีมแอป</h3>
+    <div class="seg" id="seg-theme">
+      <button class="btn" data-theme-set="dark">มืด</button>
+      <button class="btn" data-theme-set="light">สว่าง</button>
+    </div>
+    <h3>แผนที่กลางคืน</h3>
+    <div class="seg" id="seg-night">
+      <button class="btn" data-night-set="auto">อัตโนมัติ (ตามเวลาพระอาทิตย์)</button>
+      <button class="btn" data-night-set="day">กลางวันตลอด</button>
+      <button class="btn" data-night-set="night">กลางคืนตลอด</button>
+    </div>
+    <h3>สถานะ</h3>
+    <div id="status-list" class="status-list"></div>
+    <h3>ข้อจำกัดที่ควรรู้</h3>
+    <ul class="limits">
+      <li>เว็บแอปจำตำแหน่งไฟล์ในเครื่องไม่ได้ เปิดแอปใหม่ต้องเลือกไฟล์อีกรอบ (แอปจำรายชื่อและจุดที่ดูค้างไว้ให้)</li>
+      <li>คลิป YouTube ที่เจ้าของปิดการฝัง (รหัส 101/150) เล่นในแอปนี้ไม่ได้ แอปจะแจ้งแล้วข้ามไป</li>
+      <li>YouTube จะหยุดชั่วคราวเมื่อซ่อนจอวิดีโอ ตามนโยบายของ YouTube ส่วนไฟล์และลิงก์สตรีมยังเล่นเสียงต่อ</li>
+      <li>ลิงก์สตรีมบางแหล่งไม่อนุญาตให้เว็บอื่นดึงวิดีโอ (CORS) หรือเป็น http:// ซึ่งเบราว์เซอร์บล็อก</li>
+      <li>GPS ติดตั้งแอป และกันจอดับ ใช้ได้เฉพาะเมื่อเปิดผ่าน HTTPS</li>
+      <li>iPhone: กดเต็มจอทั้งหน้าไม่ได้ ให้ "เพิ่มไปยังหน้าจอโฮม" แทน และปรับเสียงด้วยปุ่มข้างเครื่อง</li>
+      <li>เส้นทางในแอปเป็นภาพรวม ระยะทาง และเวลาโดยประมาณ การนำทางพร้อมเสียงให้กดปุ่มเปิดแอป Google Maps</li>
+    </ul>
+    <h3>ข้อมูลที่บันทึกไว้</h3>
+    <button class="btn danger wide" id="btn-reset" data-act="reset"><svg><use href="#i-trash"/></svg><span class="lbl">ล้างข้อมูลทั้งหมดของแอป</span></button>
+    <p class="note" id="app-version">CarScreen 1.0.2</p>
+  </div>
+</section>
+
+<!-- ปุ่มลอย: เสียง / ชั้นแผนที่ -->
+<div id="pop-volume" class="pop" hidden>
+  <div class="pop-row">
+    <button class="btn" id="btn-mute" data-act="mute"><svg><use href="#i-vol"/></svg><span class="lbl">ปิดเสียง</span></button>
+    <input id="vol-range" class="range" type="range" min="0" max="100" step="1" aria-label="ระดับเสียง">
+    <span id="vol-val" class="pop-val">100</span>
+  </div>
+  <div id="vol-note" class="note" hidden>เครื่องนี้ (iPhone/iPad) ให้ปรับเสียงด้วยปุ่มเสียงข้างเครื่อง</div>
+</div>
+<div id="pop-layers" class="pop" hidden>
+  <div class="pop-row">
+    <button class="btn" data-maptype="roadmap"><span class="lbl big">ปกติ</span></button>
+    <button class="btn" data-maptype="hybrid"><span class="lbl big">ดาวเทียม</span></button>
+    <button class="btn" id="btn-traffic" data-act="traffic"><span class="lbl big">จราจร</span></button>
+  </div>
+</div>
+
+<div id="banner" hidden>
+  <span id="banner-text"></span>
+  <button class="btn" data-act="close-banner" aria-label="ปิดคำเตือน"><svg><use href="#i-close"/></svg></button>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<noscript><div class="noscript">ต้องเปิด JavaScript เพื่อใช้ CarScreen</div></noscript>
+
+<script src="config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/player.js"></script>
+<script src="js/library.js"></script>
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
