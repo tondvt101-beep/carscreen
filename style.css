@@ -144,6 +144,9 @@ body:not(.bars) .small-ctl .btn { pointer-events: none; }
 .pane.is-small .apps-foot, .pane.is-small .apps-hint, .pane.is-small .apps-empty { display: none; }
 /* หน้าต่างเล็กแสดง 4 ปุ่มแรกเท่านั้น (ที่เหลือดูในจอใหญ่: แตะสองครั้งที่ว่าง หรือปุ่มสลับจอ) */
 .pane.is-small .app-btn:nth-child(n+5) { display: none; }
+/* ไอคอนอยู่ฝั่งตรงข้ามกับปุ่ม ⤢ ✕ ของหน้าต่างเล็ก ไม่ให้ปุ่มบังไอคอน (แตะพลาด) */
+.pane.is-small:has(.small-ctl.at-top) .apps-wrap { justify-content: flex-end; padding-bottom: 12px; }
+.pane.is-small:has(.small-ctl.at-bottom) .apps-wrap { justify-content: flex-start; padding-top: 12px; }
 
 /* เส้นแบ่งจอ */
 #divider { position: absolute; z-index: 25; touch-action: none; display: flex; align-items: center; justify-content: center; }
