@@ -1,6 +1,6 @@
 /*
- * CarScreen — YouTube เล่นในแอป (ตั้งแต่รุ่น 1.2.0 แทนปุ่มเปิดแอปในมือถือ)
- * ผู้ใช้เลือก 10 ธ.ค. 2026: "เมื่อกดเลือกแอปแล้วก็เล่นในโปรแกรมเราเลย" + "เอาแค่ YouTube พอ" (ใช้ iPhone)
+ * CarScreen 2 — YouTube อย่างเดียว ใช้ใน Safari (ผู้ใช้ 10 ธ.ค. 2026: "ทำแอปนี้ให้เป็นแบบใช้ Safari" + "ไม่ต้องดูแมพก็ได้"
+ *   + "ให้ใช้ได้แค่ Safari" + "ทำให้สามารถล็อคอินได้เหมือน Safari ปกติ") เดิมรุ่น 1.x มีแผนที่ Google + จอเล็ก
  *
  * เล่นคลิป: YouTube IFrame Player API (ตัวเล่นทางการ ฟรี ไม่ต้องใช้กุญแจ)
  *           https://developers.google.com/youtube/iframe_api_reference
@@ -8,17 +8,12 @@
  *           https://developers.google.com/youtube/v3/determine_quota_cost
  *           ต้องใช้กุญแจ (API key) ที่ผู้ใช้สร้างเองในบัญชี Google — เก็บในเครื่องนี้เท่านั้น ไม่อยู่ในไฟล์บนเว็บ
  *           ค้นเฉพาะคลิปที่เจ้าของให้เล่นนอก YouTube ได้ (videoEmbeddable + videoSyndicated)
- *           โควตารีเซ็ตเที่ยงคืนเวลาแปซิฟิก (บ่าย 2–3 โมงเวลาไทย)
- * มือถือ:   เบราว์เซอร์มือถือ (โดยเฉพาะ iPhone) อาจไม่ยอมให้สคริปต์เริ่มเล่นพร้อมเสียง ต้องแตะที่วิดีโอเองครั้งแรก
- *           จึงเลือกคลิปแรกแล้วขยายจอ YouTube ขึ้นเป็นจอหลักให้แตะได้ เล่นติดแล้วคืนจอเดิมให้เอง (แผนที่หลัก + YouTube จอเล็ก)
- *           ถ้าเบราว์เซอร์ไม่ยอมเล่นต่อเองภายหลัง (onAutoplayBlocked) ทำแบบเดียวกันอีกครั้ง
- * ข้อกำหนด YouTube: ไม่มีอะไรทับตัวเล่น (จอเล็กใช้แถบจับแยก), ตัวเล่นไม่เล็กกว่า 200×200, ไม่เล่นตอนมองไม่เห็น,
+ * Premium:  ตัวเล่นที่ฝังไม่มีโฆษณาเมื่ออ่านคุกกี้ล็อกอิน youtube.com ได้ → ใช้ใน Safari (คุกกี้ชุดเดียวกับทุกแท็บ)
+ *           + ปิด "ป้องกันการติดตามข้ามไซต์" · เว็บแอปจากไอคอนหน้าจอโฮมทำไม่ได้ (app.js บังคับให้ไปเปิดใน Safari)
+ * มือถือ:   iPhone อาจไม่ยอมให้สคริปต์เริ่มเล่นพร้อมเสียง ต้องแตะที่วิดีโอเองครั้งแรก (มีป้ายบอกนอกกรอบวิดีโอ)
+ * ข้อกำหนด YouTube: ไม่มีอะไรทับตัวเล่น (ui.js วางปุ่มรอบวิดีโอ), ตัวเล่นไม่เล็กกว่า 200×200, ไม่เล่นตอนมองไม่เห็น,
  *           ข้อมูลจาก API เก็บไม่เกิน 30 วัน (ผลค้นหา 6 ชั่วโมง, รายการล่าสุด 30 วัน)
- * หน้าตา:   จอ YouTube มีแค่ตัวเล่น ช่องค้นหาและรายการอยู่ในหน้าค้นหาคลิป (แบบเดียวกับค้นหาสถานที่)
- *           เพราะหน้าจอมือถือแนวนอนเตี้ย จอเล็กของแผนที่จะทับรายการถ้าวางไว้ข้างตัวเล่น
- * มองไม่เห็นวิดีโอ (ซ่อนจอ YouTube, เปิดหน้าค้นหา/ตั้งค่าทับ, ออกจากแอป): หยุดคลิป กลับมาเห็นแล้วเล่นต่อ
- *
- * ชื่อภายในของจอนี้ยังเป็น "apps" (layout, state.main) เพื่อไม่ให้ค่าที่ผู้ใช้บันทึกไว้เพี้ยน
+ * มองไม่เห็นวิดีโอ (เปิดหน้าค้นหา/ตั้งค่าทับ, สลับแอป, ล็อกจอ): หยุดคลิป กลับมาเห็นแล้วเล่นต่อ
  */
 (function () {
   'use strict';
@@ -39,8 +34,6 @@
   let queue = [];                            // ลำดับเล่นต่อ = รายการตอนที่ผู้ใช้แตะเลือก (หน้ารายการเปลี่ยนก็ไม่กระทบ)
   let autoPaused = false, hintTimer = null, sheetOpen = false;
   let searchGen = 0, inflight = '';          // ผลค้นหาที่มาช้ากว่าคำค้นใหม่ ไม่เอามาแสดง
-  let unlocked = false;                      // เคยเล่นติดแล้วในรอบนี้ (คลิปต่อไปเริ่มเองได้)
-  let restoreTo = null;                      // จอที่จะคืนให้หลังเล่นติด
 
   /* ---------- ตัวช่วย ---------- */
   const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s == null ? '' : String(s); return t.value; };
@@ -190,6 +183,7 @@
     h.unshift(Object.assign(clean(v), { at: Date.now() }));
     st.ytHistory = h.slice(0, HISTORY_MAX);
     CS.save();
+    renderChips();
     // ไม่ต้องตั้งรายการใหม่: รายการที่เล่นต่ออยู่ต้องคงลำดับเดิม ไม่งั้นเล่นวนกลับคลิปก่อนหน้า
   }
   function pruneOld() {
@@ -198,7 +192,7 @@
     let changed = keep.length !== h.length;
     st.ytHistory = keep;
     if (st.ytLast && !fresh(st.ytLast)) { st.ytLast = null; changed = true; }
-    if (changed) CS.save();
+    if (changed) { CS.save(); renderChips(); }
     writeCache(readCache());                 // ผลค้นหาที่หมดอายุลบออกจากเครื่องจริง
   }
   Y.showHistory = function () {
@@ -253,6 +247,7 @@
     CS.save();
     remember(current);
     renderList();
+    renderChips();
     showErr(null);
     showIdle(false);
     showHint(false);
@@ -282,26 +277,15 @@
     // ยังไม่มีอะไรให้เลือก: ให้พิมพ์ได้ทันที
     if (!list.length && st.ytKey) { try { $('#yt-q').focus(); } catch (e) { /* ไม่เป็นไร */ } }
   };
-  // จอ YouTube ซ่อน/เล็ก: ขยายเป็นจอหลักให้แตะเล่นได้ เล่นติดแล้วคืนเป็นแผนที่หลัก
-  function bringUp(always) {
-    const role = CS.layout.role('apps');
-    if (role === 'hidden' || (role === 'small' && (always || !unlocked))) {
-      restoreTo = st.mode === 'pip' && st.main === 'map' ? { mode: 'pip', main: 'map' } : null;
-      CS.layout.setMode('pip-apps');
-    }
-  }
-  function pick(v) {
+  Y.openRecent = function () { Y.showHistory(); CS.app.openSheet($('#sheet-yt')); };
+  function pick(v, from) {
     autoPaused = false;                      // เลือกคลิปใหม่ ไม่ต้องเล่นคลิปเก่าต่อ
-    restoreTo = null;
-    queue = list.slice();
+    queue = (from || list).slice();
     CS.app.closeSheet();
-    bringUp(false);
     Y.play(v);
   }
   function onBlocked() {
-    unlocked = false;
     if (covered()) return;                   // มองไม่เห็นอยู่แล้ว รอกลับมาเห็นค่อยว่ากัน
-    bringUp(true);
     clearTimeout(hintTimer);
     showHint(true);
   }
@@ -319,18 +303,6 @@
     if (state === S.PLAYING || state === S.BUFFERING) {
       showHint(false);
       if (covered()) reconcile();
-    }
-    if (state === S.PLAYING) {
-      unlocked = true;
-      if (restoreTo) {
-        const r = restoreTo; restoreTo = null;
-        setTimeout(() => {
-          if (st.mode !== 'pip' || st.main !== 'apps') return;     // ผู้ใช้เปลี่ยนจอเองแล้ว ไม่ยุ่ง
-          st.mode = r.mode; st.main = r.main; st.small.hidden = false;
-          CS.save(); CS.layout.apply();
-          CS.toast('คลิปเล่นต่อในจอ YouTube เล็ก · แตะสองครั้งที่แถบจอเล็กเพื่อขยาย', 'info', 3500);
-        }, 1500);
-      }
     }
     if (state === S.PAUSED && isCurrent()) savePos();
     if (state === S.ENDED && isCurrent()) { savePos(0); playNext(); }
@@ -368,16 +340,15 @@
   setInterval(() => { if (state === 1) savePos(); }, 10000);
 
   /* มองไม่เห็นวิดีโอ = หยุด (นโยบาย YouTube ไม่ให้เล่นโดยไม่เห็นภาพ) กลับมาเห็นแล้วเล่นต่อ
-     ซ่อนจอ YouTube (จอเดียวแผนที่ / ✕ จอเล็ก) · หน้าค้นหา/ตั้งค่าเปิดทับ · ออกจากแอป/ล็อกจอ */
+     หน้าค้นหา/ตั้งค่าเปิดทับ · สลับแอป/แท็บ · ล็อกจอ */
   function covered() {
-    return !CS.layout.isVisible('apps') || sheetOpen || document.visibilityState === 'hidden';
+    return sheetOpen || document.visibilityState === 'hidden';
   }
   function reconcile() {
     if (!player || !player.pauseVideo) return;
     if (covered()) {
       if (Y.isPlaying()) {
         player.pauseVideo();
-        if (!autoPaused && !CS.layout.isVisible('apps')) CS.toast('YouTube หยุดชั่วคราวระหว่างซ่อนจอ YouTube', 'info', 2500);
         autoPaused = true;
       }
     } else if (autoPaused) {
@@ -385,7 +356,6 @@
       try { player.playVideo(); } catch (e) { /* ไม่เป็นไร */ }
     }
   }
-  CS.on('layout', reconcile);
   CS.on('sheet', open => { sheetOpen = !!open; reconcile(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') savePos(null, true);
@@ -407,9 +377,22 @@
     if (!text) return;
     showHint(false);
     $('#yt-err-text').textContent = text;
-    const a = $('#yt-err-open');
-    a.hidden = !id;
-    if (id) a.href = watchUrl(id);
+  }
+
+  /* ---------- คลิปล่าสุดบนจอหลัก (แนวตั้ง: ชื่อ + แคปซูล · แนวนอน: รูปเรียงในขอบขวา) ---------- */
+  const CHIPS_MAX = 8;
+  let chipItems = [];
+  function renderChips() {
+    const h = (Array.isArray(st.ytHistory) ? st.ytHistory : []).filter(v => v && validId(v.id));
+    chipItems = h.slice(0, CHIPS_MAX).map(clean);
+    const cur = current ? current.id : (st.ytLast && st.ytLast.id);
+    $('#chips').innerHTML = chipItems.map((v, i) =>
+      `<button type="button" class="chip${v.id === cur ? ' on' : ''}" data-i="${i}" aria-label="${CS.esc(v.t || 'YouTube')}">` +
+      `<img src="${CS.esc(thumb(v.id))}" alt="" loading="lazy" decoding="async"><span>${CS.esc(v.t || 'YouTube')}</span></button>`
+    ).join('');
+    const now = current || (st.ytLast && validId(st.ytLast.id) ? st.ytLast : null);
+    $('#now-title').textContent = now ? (now.t || '') : '';
+    if (CS.ui) CS.ui.clipChips();
   }
 
   /* ---------- กุญแจ YouTube (หน้าตั้งค่า) ---------- */
@@ -449,10 +432,9 @@
   Y.refreshSettings = () => keyStatus();
   Y.statusText = () => (st.ytKey ? 'มีกุญแจแล้ว · ' + Y.quotaText() : 'ยังไม่มีกุญแจ (ค้นหาไม่ได้ เล่นจากรายการล่าสุดได้)');
 
-  /* ---------- ล็อกอินบัญชี YouTube (1.2.1, ผู้ใช้ 10 ธ.ค.: "ล็อคอินยูทูปในแอปเราสิ" ให้ Premium ไม่มีโฆษณา) ----------
-     แอปบนหน้าจอโฮม iPhone (iOS 12.2+) เปิดลิงก์นอกแอปในหน้าต่างในแอป ที่ใช้คุกกี้ชุดเดียวกับแอป
-     (แยกจาก Safari) จึงล็อกอินที่นี่ ไม่ใช่ใน Safari · ลิงก์ใช้ target=_blank: หน้าแอปเดิมคืนกลับเมื่อปิดหน้าต่างนั้น
-     (ไม่ใส่ _blank แอปจะโหลดใหม่) ที่มา https://firt.dev/ios-12.2/ · เปิดแอปในแท็บ Safari = แท็บใหม่ คุกกี้ชุดเดียวกัน
+  /* ---------- ล็อกอินบัญชี YouTube แบบ Safari ปกติ (ผู้ใช้ 10 ธ.ค.: "ทำให้สามารถล็อคอินได้เหมือน Safari ปกติ") ----------
+     ปุ่ม บัญชี (จอหลัก) และ ล็อกอิน YouTube (ตั้งค่า) เปิดหน้าล็อกอินของ Google ในแท็บ Safari ใหม่ (target=_blank)
+     Safari ใช้คุกกี้ชุดเดียวกันทุกแท็บ: ล็อกอิน youtube.com ที่ไหนใน Safari ก็ใช้ได้กับ CarScreen
      ตัวเล่นที่ฝัง (youtube.com ในเว็บเรา) อ่านคุกกี้ได้เมื่อผู้ใช้ปิด "ป้องกันการติดตามข้ามไซต์" เท่านั้น
      ตัวเล่นที่โหลดไว้ก่อนล็อกอินยังไม่รู้ จึงปิดตัวเล่นเดิม คลิปถัดไปสร้างตัวเล่นใหม่ (จำจุดที่ดูไว้ให้กด ดูต่อ)
      ไม่ส่งอีเมลผู้ใช้ในลิงก์ ผู้ใช้เลือกบัญชีและพิมพ์รหัสผ่านเองในหน้าของ Google */
@@ -461,13 +443,13 @@
     if (player && typeof player.getCurrentTime === 'function') savePos(null, true);   // ตัวเล่นยังไม่พร้อม: เก็บจุดเดิมไว้ ไม่บันทึก 0 ทับ
     try { if (player && player.destroy) player.destroy(); } catch (e) { /* ไม่เป็นไร */ }
     playerGen++;
-    player = null; readyP = null; state = -1; autoPaused = false; unlocked = false;
+    player = null; readyP = null; state = -1; autoPaused = false;
     const old = document.getElementById('yt-player');
     if (!old || old.tagName !== 'DIV') {
       if (old) old.remove();
       const d = document.createElement('div');
       d.id = 'yt-player';
-      const box = $('.yt-player-box');
+      const box = $('#vid');
       box.insertBefore(d, box.firstChild);
     }
     showErr(null);
@@ -475,19 +457,6 @@
     showIdle(true);
   }
   function loginClick() { resetPlayer(); }   // ลิงก์เปิดหน้าล็อกอินเอง (target=_blank)
-  /* แอปจากไอคอนหน้าจอโฮม iPhone: ตัวเล่นฝังใช้การล็อกอิน (Premium) ไม่ได้ → ปุ่มเปิด CarScreen ใน Safari (iOS 17+: x-safari-https://) */
-  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  let safariTimer = 0;
-  function openInSafari() {
-    const url = location.origin + location.pathname;
-    clearTimeout(safariTimer);
-    location.href = 'x-safari-' + url;
-    safariTimer = setTimeout(() => {
-      if (document.visibilityState === 'visible') CS.toast('ถ้า Safari ไม่เปิด ให้เปิด Safari เอง แล้วพิมพ์ ' + url.replace(/^https:\/\//, ''), 'info', 8000);
-    }, 2500);
-  }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') clearTimeout(safariTimer); });
-
   /* ---------- เริ่มทำงาน ---------- */
   Y.init = function () {
     if (typeof st.ytKey !== 'string') st.ytKey = '';
@@ -499,23 +468,19 @@
       Y.search(inp.value);
     });
     $('#yt-key-form').addEventListener('submit', e => { e.preventDefault(); $('#yt-key').blur(); Y.saveKey(); });
-    $('#yt-login').addEventListener('click', loginClick);
-    const inHomeApp = IOS && CS.isStandalone();
-    $('#yt-safari').hidden = !inHomeApp;
-    $('#yt-safari-step').hidden = !inHomeApp && !IOS;   // คอม/แอนดรอยด์ ไม่ต้องใช้ข้อนี้
-    $('#yt-safari').addEventListener('click', openInSafari);
+    CS.$$('.yt-login-link').forEach(a => a.addEventListener('click', loginClick));
+    $('#chips').addEventListener('click', e => {
+      const b = e.target.closest('.chip');
+      if (b) pick(chipItems[+b.dataset.i], chipItems);
+    });
     $('#yt-list').addEventListener('click', e => {
       const b = e.target.closest('.yt-item');
       if (b) pick(list[+b.dataset.i]);
     });
     $('#yt-resume').addEventListener('click', () => { const l = st.ytLast; if (l) Y.play(l, { start: l.pos > 5 ? l.pos - 3 : 0 }); });
-    // แตะพื้นที่ว่างของจอ YouTube (แถบเหนือตัวเล่น) = เรียก/ซ่อนแถบควบคุม
-    $('#apps-pane').addEventListener('click', e => {
-      if (e.target.closest('.btn, a, .tap-layer, .small-ctl, .yt-player-box')) return;
-      CS.layout.toggleBars();
-    });
     keyStatus();
     Y.showHistory();                         // ลบข้อมูลคลิปที่เก่ากว่า 30 วัน + ผลค้นหาที่หมดอายุ ด้วย
     showIdle(true);
+    renderChips();
   };
 })();

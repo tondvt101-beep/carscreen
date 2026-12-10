@@ -2,19 +2,17 @@
  * CarScreen — Service Worker
  * เก็บเฉพาะไฟล์ของแอปไว้ในเครื่อง เพื่อให้ติดตั้งเป็นแอปและเปิดได้แม้เน็ตหลุด
  * ออนไลน์: ดึงไฟล์ใหม่จากเว็บทุกครั้ง (ถามเซิร์ฟเวอร์ว่าเปลี่ยนไหม ไม่ใช้สำเนาเก่าของเบราว์เซอร์) จึงอัปเดตทันทีที่ push
- * ไม่ยุ่งกับ Google Maps หรือ version.json (ปล่อยผ่านอินเทอร์เน็ตตามปกติ)
+ * ไม่ยุ่งกับ YouTube หรือ version.json (ปล่อยผ่านอินเทอร์เน็ตตามปกติ)
  */
-const CACHE = 'carscreen-v1.2.3';
+const CACHE = 'carscreen-v2.0.0';
 const SHELL = [
   './',
   './index.html',
   './style.css',
-  './config.js',
   './manifest.json',
   './js/util.js',
-  './js/layout.js',
+  './js/ui.js',
   './js/yt.js',
-  './js/map.js',
   './js/app.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -41,7 +39,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;           // Google Maps และเว็บอื่น: ไม่แตะ
+  if (url.origin !== self.location.origin) return;           // YouTube และเว็บอื่น: ไม่แตะ
 
   // ทุกหน้า (index.html?source=pwa ฯลฯ) ใช้ index.html ตัวเดียวกัน
   const isPage = req.mode === 'navigate';
