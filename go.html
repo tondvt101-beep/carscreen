@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>CarScreen › กำลังเปิดเว็บ</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #f3f4f6; }
+  body { display: grid; place-items: center; text-align: center; padding: 24px; box-sizing: border-box;
+         font: 18px/1.5 "Noto Sans Thai", "Sarabun", "Thonburi", system-ui, -apple-system, sans-serif; }
+  p { margin: 10px 0; }
+  a { color: #fff; }
+  .small { color: #a3a9b3; font-size: 16px; }
+</style>
+</head>
+<body>
+<div>
+  <p id="msg">กำลังเปิดหน้าเว็บใน Safari …</p>
+  <!-- ไม่มีลิงก์ตรงไป youtube.com: ถ้าผู้ใช้แตะเอง iPhone อาจเด้งไปแอป YouTube · ลองใหม่ = โหลดหน้านี้ซ้ำ แล้วสคริปต์พาไปเอง -->
+  <p class="small"><a id="retry" href="">ถ้ายังไม่เปิด แตะ ลองใหม่</a> · <a href="./">กลับ CarScreen</a></p>
+  <noscript><p>ต้องเปิด JavaScript ใน Safari หรือพิมพ์ www.youtube.com ในแถบที่อยู่เอง</p></noscript>
+</div>
+<script>
+/*
+ * CarScreen — ทางผ่านไปหน้าเว็บ (ใช้กับปุ่ม YouTube และปุ่มล็อกอิน)
+ * iPhone เปิดแอป YouTube แทน Safari เฉพาะตอนผู้ใช้แตะลิงก์ youtube.com เอง (Universal Link)
+ * ปุ่มใน CarScreen จึงพามาหน้านี้ (เว็บเดียวกัน ไม่เด้งแอป) แล้วหน้านี้เปลี่ยนไปเว็บปลายทางด้วยสคริปต์
+ * ซึ่งไม่ได้มาจากการแตะ Safari จึงเปิดเป็นหน้าเว็บ ใช้การล็อกอิน (Premium) ของ Safari
+ * replace = ไม่เก็บหน้านี้ในประวัติ กด ย้อนกลับ จาก YouTube แล้วกลับถึงหน้าปุ่ม CarScreen ทันที
+ * ปลายทางกำหนดตายตัวในรายการนี้เท่านั้น (ไม่รับที่อยู่อื่นจากลิงก์ กันคนใช้หน้านี้พาไปเว็บแปลกปลอม)
+ */
+(function () {
+  var SITES = {
+    youtube: { name: 'YouTube', url: 'https://www.youtube.com/' },
+    login: { name: 'หน้าล็อกอิน YouTube', url: 'https://accounts.google.com/ServiceLogin?service=youtube&hl=th&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26hl%3Dth%26next%3D%252F' }
+  };
+  var m = /[?&]to=([a-z]+)(?=&|$)/.exec(location.search);
+  var site = m && Object.prototype.hasOwnProperty.call(SITES, m[1]) ? SITES[m[1]] : null;
+  if (!site) { location.replace('./'); return; }
+  document.getElementById('msg').textContent = 'กำลังเปิด ' + site.name + ' ใน Safari …';
+  location.replace(site.url);
+})();
+</script>
+</body>
+</html>

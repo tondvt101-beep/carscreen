@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="YouTube สำหรับใช้ในรถ เปิดใน Safari บน iPhone">
+<meta name="description" content="ปุ่มเปิดแอปสำหรับใช้ในรถ YouTube เปิดเป็นหน้าเว็บใน Safari บน iPhone">
 <title>CarScreen</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -16,73 +16,48 @@
   window.CS_INSECURE = (location.protocol === 'file:') || !window.isSecureContext;
 </script>
 </head>
-<body class="land">
+<body>
 
 <!-- ไอคอนทั้งหมดของแอป -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15.5" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></g></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></g></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></g></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
-    <symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></g></symbol>
     <symbol id="i-update" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></g></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></g></symbol>
     <symbol id="i-safari" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></g><path d="M15.8 8.2 13.3 13.3 8.2 15.8 10.7 10.7z" fill="currentColor"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></g></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
-<div id="inset-probe" aria-hidden="true"></div>
-
-<!-- จอหลัก (แบบ B มินิมอล): วิดีโอใหญ่ที่สุดตรงกลาง ปุ่มลอยอยู่ในพื้นที่ดำรอบวิดีโอ ไม่ทับตัวเล่น (ข้อกำหนด YouTube)
-     แนวนอน: ปุ่มอยู่ขอบซ้าย/ขวา · แนวตั้ง: ปุ่มอยู่บน คลิปล่าสุดอยู่ใต้วิดีโอ · ตำแหน่งคำนวณใน js/ui.js -->
-<main id="stage">
-  <div id="vid" class="vid">
-    <div id="yt-player"></div>
-    <div id="yt-idle" class="yt-idle">
-      <span class="yt-logo" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
-      <span id="yt-idle-text" class="yt-idle-text">ค้นหาคลิปแล้วแตะเพื่อเล่น</span>
-      <div class="yt-idle-acts">
-        <button class="pbtn solid" id="yt-resume" type="button" hidden><svg><use href="#i-play"/></svg><span>ดูต่อ</span></button>
-        <button class="pbtn" type="button" data-act="yt-open"><svg><use href="#i-search"/></svg><span>ค้นหาคลิป</span></button>
-      </div>
-    </div>
-    <div id="yt-err" class="yt-err" hidden>
-      <span id="yt-err-text"></span>
-      <button class="pbtn" type="button" data-act="yt-open"><svg><use href="#i-search"/></svg><span>เลือกคลิปอื่น</span></button>
-    </div>
-  </div>
-
-  <nav id="pill-main" class="pill" aria-label="เมนูหลัก">
-    <button class="pbtn" type="button" data-act="yt-open"><svg><use href="#i-search"/></svg><span>ค้นหา</span></button>
-    <button class="pbtn" type="button" data-act="yt-recent"><svg><use href="#i-history"/></svg><span>ล่าสุด</span></button>
-  </nav>
-  <nav id="pill-side" class="pill" aria-label="ตั้งค่า">
-    <a class="pbtn yt-login-link" aria-label="บัญชี YouTube (ล็อกอิน)" target="_blank" rel="noopener" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;hl=th&amp;passive=true&amp;continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26hl%3Dth%26next%3D%252F"><svg><use href="#i-user"/></svg><span>บัญชี</span></a>
-    <button class="pbtn" type="button" data-act="open-settings" aria-label="ตั้งค่า"><svg><use href="#i-settings"/></svg><span>ตั้งค่า</span></button>
-  </nav>
-
-  <div id="yt-hint" class="hint" hidden>แตะ ▶ บนวิดีโอ</div>
-
-  <section id="below" class="below" aria-label="คลิปล่าสุด">
-    <div id="now-title" class="now"></div>
-    <div id="chips" class="chips"></div>
-  </section>
+<!-- จอหลัก (3.0.0): ปุ่มแอปใหญ่ ๆ พื้นดำ ปุ่มแคปซูลขาวมุมขวาบน (แบบ B)
+     YouTube = หน้าเว็บ youtube.com ใน Safari (ผ่าน go.html ไม่เด้งไปแอป) · แอปอื่น = เปิดแอปจริง · ขนาดปุ่มคำนวณใน js/apps.js -->
+<main id="home">
+  <header class="topbar">
+    <div class="brand">CarScreen</div>
+    <nav class="pill" aria-label="เมนู">
+      <button class="pbtn" type="button" data-act="open-apps-edit"><svg><use href="#i-edit"/></svg><span>แก้ปุ่ม</span></button>
+      <button class="pbtn" type="button" data-act="open-settings"><svg><use href="#i-settings"/></svg><span>ตั้งค่า</span></button>
+    </nav>
+  </header>
+  <div id="apps-grid" class="apps-grid" aria-label="แอป"></div>
+  <div id="apps-empty" class="apps-empty" hidden>ยังไม่มีปุ่มแอป แตะ <b>แก้ปุ่ม</b> เพื่อเพิ่ม</div>
+  <p class="home-hint">YouTube เปิดเป็นหน้าเว็บใน Safari · กลับมาหน้านี้: แตะ ‹ ย้อนกลับ ของ Safari</p>
 </main>
 
-<!-- เปิดจากไอคอนเว็บแอปบนหน้าจอโฮม: CarScreen ใช้ใน Safari เท่านั้น (ตัวเล่นในเว็บแอปใช้บัญชี Premium ไม่ได้) -->
+<!-- เปิดจากไอคอนเว็บแอปบนหน้าจอโฮม หรือจากแอปอื่น: CarScreen ใช้ใน Safari เท่านั้น (YouTube ต้องใช้การล็อกอิน Premium ของ Safari) -->
 <section id="safari-only" class="gate" hidden aria-label="ใช้ใน Safari">
   <div class="gate-box">
     <div class="gate-title">CarScreen ใช้ใน Safari</div>
-    <p>ตรงนี้ไม่ใช่ Safari iPhone ไม่ให้ตัวเล่น YouTube ใช้บัญชี Premium จึงยังมีโฆษณา ให้ใช้ CarScreen ใน Safari แทน</p>
+    <p>ตรงนี้ไม่ใช่ Safari ถ้าเปิด YouTube จากตรงนี้ จะใช้บัญชี Premium ที่ล็อกอินไว้ใน Safari ไม่ได้ ให้ใช้ CarScreen ใน Safari แทน</p>
     <div class="gate-acts">
-      <button class="pbtn solid" id="gate-copy" type="button" data-act="copy-key" hidden><svg><use href="#i-copy"/></svg><span>1. คัดลอกกุญแจ YouTube</span></button>
       <button class="pbtn solid" id="gate-safari" type="button" data-act="open-safari"><svg><use href="#i-safari"/></svg><span>เปิดใน Safari</span></button>
     </div>
     <ol class="limits">
-      <li id="gate-paste" hidden>ใน Safari แตะ ตั้งค่า › กุญแจค้นหา YouTube แล้ววางกุญแจที่คัดลอกไว้ กด บันทึก (Safari เก็บข้อมูลแยกจากที่นี่)</li>
       <li class="gate-icon">ลบไอคอนนี้: กดค้างที่ไอคอน › ลบ</li>
       <li>ถ้าอยากมีไอคอน: ใน Safari แตะ แชร์ › เพิ่มไปยังหน้าจอโฮม แล้วปิด <b>เปิดเป็นเว็บแอป</b> ก่อนกด เพิ่ม (ไอคอนใหม่จะเปิด Safari)</li>
     </ol>
@@ -90,23 +65,24 @@
   </div>
 </section>
 
-<!-- หน้าค้นหาคลิป / ดูล่าสุด -->
-<section id="sheet-yt" class="sheet" hidden aria-label="ค้นหาคลิป YouTube">
+<!-- หน้าแก้ปุ่ม / เพิ่มแอป -->
+<section id="sheet-apps" class="sheet" hidden aria-label="แก้ปุ่มแอป">
   <div class="sheet-head">
-    <form id="yt-form" class="input-row grow" autocomplete="off" role="search">
-      <input class="input" id="yt-q" type="search" placeholder="ค้นหาใน YouTube" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <button class="btn primary" type="submit" aria-label="ค้นหา"><svg><use href="#i-search"/></svg></button>
-    </form>
-    <button class="btn" type="button" data-act="yt-history" aria-label="ดูล่าสุด"><svg><use href="#i-history"/></svg><span class="lbl">ล่าสุด</span></button>
+    <div class="sheet-title">แก้ปุ่ม / เพิ่มแอป</div>
     <button class="btn" data-act="close-sheet" aria-label="ปิด"><svg><use href="#i-close"/></svg><span class="lbl">ปิด</span></button>
   </div>
   <div class="sheet-body">
-    <div id="yt-status" class="note"></div>
-    <div id="yt-nokey" class="yt-nokey" hidden>
-      <p>ช่องค้นหาในแอปต้องใช้กุญแจ YouTube (ฟรี ใส่ครั้งเดียว) ระบบค้นหาของ Google บังคับให้เว็บมีกุญแจ การล็อกอินใน Safari ใช้แทนไม่ได้</p>
-      <button class="btn primary wide" type="button" data-act="open-yt-settings"><svg><use href="#i-settings"/></svg><span class="lbl">ไปใส่กุญแจ YouTube</span></button>
-    </div>
-    <div id="yt-list" class="yt-list"></div>
+    <h3>ปุ่มบนจอ (เรียงตามนี้)</h3>
+    <div id="apps-mine" class="list"></div>
+    <h3>เพิ่มแอป</h3>
+    <div id="apps-more" class="list"></div>
+    <h3>วิธีใช้</h3>
+    <ul class="limits">
+      <li><b>YouTube</b> เปิดหน้า youtube.com ใน Safari (ไม่เปิดแอป YouTube) ใช้บัญชีที่ล็อกอินใน Safari ถ้าบัญชีนั้นมี Premium ก็ไม่มีโฆษณา</li>
+      <li>แอปอื่น: Safari ถามว่า <b>เปิดในแอป …?</b> ให้แตะ <b>เปิด</b> · ถ้าขึ้นว่าที่อยู่ไม่ถูกต้อง แปลว่าเครื่องยังไม่มีแอปนั้น แตะ ติดตั้ง/อัปเดตแอป ในรายการด้านบน</li>
+      <li>เลือกคลิปหรือเพลงให้เรียบร้อยก่อนออกรถ ผู้ขับไม่ควรดูวิดีโอขณะรถวิ่ง</li>
+    </ul>
+    <button class="btn wide" data-act="apps-default"><svg><use href="#i-update"/></svg><span class="lbl">คืนค่าปุ่มเริ่มต้น (YouTube, Netflix, Spotify, TikTok)</span></button>
   </div>
 </section>
 
@@ -118,51 +94,29 @@
   </div>
   <div class="sheet-body">
     <h3 id="yt-account">YouTube Premium (ไม่มีโฆษณา)</h3>
-    <p class="note">ล็อกอินแบบ Safari ปกติ: ปุ่ม <b>บัญชี</b> บนจอหลัก หรือ <b>ล็อกอิน YouTube</b> ด้านล่าง เปิดหน้าล็อกอินของ Google ในแท็บ Safari ใหม่ Safari ใช้การล็อกอินชุดเดียวกันทุกแท็บ ถ้าเคยล็อกอิน youtube.com ใน Safari อยู่แล้วก็ใช้ต่อได้เลย ล็อกอินบัญชีที่สมัคร Premium ครั้งเดียว ตัวเล่นใน CarScreen จะไม่มีโฆษณา · ล็อกอินกับหน้าของ Google โดยตรง แอปไม่เห็นและไม่เก็บอีเมลหรือรหัสผ่าน</p>
+    <p class="note">YouTube เปิดเป็นหน้าเว็บ youtube.com ใน Safari จึงใช้บัญชีที่ล็อกอินไว้ใน Safari ล็อกอินบัญชีที่สมัคร Premium ครั้งเดียว ครั้งต่อไปก็ไม่มีโฆษณา · ล็อกอินกับหน้าของ Google โดยตรง แอปไม่เห็นและไม่เก็บอีเมลหรือรหัสผ่าน</p>
     <ol class="limits">
-      <li>iPhone: <b>ตั้งค่า › แอป › Safari</b> (iOS รุ่นเก่า: ตั้งค่า › Safari) แล้วปิด <b>ป้องกันการติดตามข้ามไซต์</b> ถ้าไม่ปิด ตัวเล่นจะมองไม่เห็นการล็อกอิน</li>
-      <li>แตะ <b>ล็อกอิน YouTube</b> ด้านล่าง แล้วเลือกบัญชีที่มี Premium (พิมพ์รหัสผ่านเองในหน้าของ Google) เสร็จแล้วกลับมาที่แท็บ CarScreen</li>
-      <li>แตะ <b>ดูต่อ</b> หรือเลือกคลิปที่ปกติมีโฆษณา ถ้าไม่มีโฆษณา = ใช้ได้ (แอปตรวจเองไม่ได้ว่าตัวเล่นล็อกอินอยู่ไหม)</li>
+      <li>แตะ <b>ล็อกอิน YouTube</b> ด้านล่าง แล้วเลือกบัญชีที่มี Premium (พิมพ์รหัสผ่านเองในหน้าของ Google)</li>
+      <li>ดูโลโก้มุมซ้ายบนของ YouTube: ต้องขึ้นว่า <b>YouTube Premium</b> ถ้าขึ้นแค่ <b>YouTube</b> แปลว่าบัญชีนี้ไม่มี Premium ให้แตะรูปโปรไฟล์มุมขวาบน › สลับบัญชี</li>
+      <li>กลับมาหน้าปุ่ม: แตะ ‹ ย้อนกลับ ของ Safari</li>
     </ol>
-    <a class="btn primary wide yt-login-link" id="yt-login" target="_blank" rel="noopener" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;hl=th&amp;passive=true&amp;continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26hl%3Dth%26next%3D%252F"><svg><use href="#i-user"/></svg><span class="lbl">ล็อกอิน YouTube</span></a>
-    <p class="note">ปิดป้องกันการติดตามข้ามไซต์แล้ว เว็บต่าง ๆ ใน Safari ติดตามคุณข้ามเว็บได้ เปิดคืนได้ทุกเมื่อ (เปิดคืนแล้วโฆษณากลับมา) · Premium ไม่ตัดช่วงที่ผู้สร้างคลิปพูดโฆษณาสปอนเซอร์เอง · ออกจากระบบ: แตะ ล็อกอิน YouTube แล้วแตะรูปโปรไฟล์ › ออกจากระบบ</p>
-
-    <h3 id="yt-settings">กุญแจค้นหา YouTube</h3>
-    <p class="note">ใช้กับช่องค้นหาในแอปเท่านั้น ไม่เกี่ยวกับการล็อกอินหรือ Premium (ระบบค้นหาของ Google บังคับให้เว็บมีกุญแจ การล็อกอินใน Safari ใช้แทนไม่ได้) · ไม่มีกุญแจก็ยังเล่นคลิปล่าสุดได้</p>
-    <p class="note" id="yt-key-status"></p>
-    <form class="input-row" id="yt-key-form" autocomplete="off">
-      <input class="input" id="yt-key" type="text" placeholder="วางกุญแจ YouTube (ขึ้นต้นด้วย AIza)" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
-      <button class="btn primary" type="submit"><span class="lbl big">บันทึก</span></button>
-    </form>
-    <button class="btn wide" id="yt-key-del" type="button" data-act="yt-key-del" hidden><svg><use href="#i-trash"/></svg><span class="lbl">ลบกุญแจออกจากเครื่องนี้</span></button>
-    <details class="howto">
-      <summary>วิธีสร้างกุญแจ YouTube (ฟรี ประมาณ 5 นาที)</summary>
-      <ol class="limits">
-        <li>เปิด <b>console.cloud.google.com</b> แล้วล็อกอินบัญชี Google ของคุณ (ทำในคอมจะง่ายกว่า)</li>
-        <li>สร้างโปรเจกต์ใหม่ ตั้งชื่อว่า CarScreen</li>
-        <li>ค้นหา <b>YouTube Data API v3</b> แล้วกด เปิดใช้ (Enable)</li>
-        <li>ไปที่ API และบริการ › ข้อมูลเข้าสู่ระบบ (Credentials) › สร้างข้อมูลเข้าสู่ระบบ › คีย์ API</li>
-        <li>แก้คีย์: ข้อจำกัดแอปพลิเคชัน = เว็บไซต์ ใส่ <code id="yt-site-rule"></code> และข้อจำกัด API = YouTube Data API v3 แล้วกดบันทึก</li>
-        <li>คัดลอกคีย์มาวางในช่องด้านบน แล้วกด บันทึก (แอปจะทดสอบให้ก่อนบันทึก) · มีกุญแจอยู่แล้ว: เปิดหน้า Credentials แล้วแตะ แสดงคีย์ เพื่อคัดลอก</li>
-      </ol>
-      <p class="note">ฟรี ค้นได้ประมาณ 100 ครั้งต่อวัน ไม่ต้องผูกบัตร ถ้า Google ขอบัตรหรือให้เปิดการเรียกเก็บเงิน ให้หยุดก่อน · กุญแจเก็บในมือถือเครื่องนี้เท่านั้น ไม่ขึ้นเว็บ</p>
-      <p class="note">ค้นหาและเล่นคลิปผ่านบริการ YouTube API ใช้งานตาม <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">ข้อกำหนดของ YouTube</a> และ <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัวของ Google</a> · ชื่อคลิปที่ค้นและที่ดูเก็บในเครื่องนี้เท่านั้น ผลค้นหาลบเองใน 6 ชั่วโมง รายการล่าสุดลบเองใน 30 วัน (ลบทั้งหมดได้ที่ปุ่มล้างข้อมูลด้านล่าง)</p>
-    </details>
+    <a class="btn primary wide" id="yt-login" href="go.html?to=login"><svg><use href="#i-user"/></svg><span class="lbl">ล็อกอิน YouTube</span></a>
+    <p class="note">Premium ไม่ตัดช่วงที่ผู้สร้างคลิปพูดโฆษณาสปอนเซอร์เอง · ออกจากระบบ: ใน YouTube แตะรูปโปรไฟล์ › ออกจากระบบ</p>
 
     <h3>สถานะ</h3>
     <div id="status-list" class="status-list"></div>
     <h3>อัปเดต</h3>
-    <p class="note">แอปตรวจรุ่นใหม่บนเว็บทุก 2 นาทีและทุกครั้งที่กลับมาที่แท็บ ถ้าไม่ได้ดูคลิปอยู่จะอัปเดตเองทันที ถ้ากำลังดูอยู่จะขึ้นแถบให้แตะอัปเดตเมื่อพร้อม</p>
+    <p class="note">แอปตรวจรุ่นใหม่บนเว็บทุก 2 นาทีและทุกครั้งที่กลับมาที่หน้านี้ ถ้าอยู่ที่หน้าปุ่มจะอัปเดตเองทันที ถ้าเปิดหน้าตั้งค่าหรือแก้ปุ่มอยู่จะขึ้นแถบให้แตะอัปเดตเมื่อพร้อม</p>
     <button class="btn wide" data-act="check-update"><svg><use href="#i-update"/></svg><span class="lbl">ตรวจอัปเดตตอนนี้</span></button>
     <h3>ข้อจำกัดที่ควรรู้</h3>
     <ul class="limits">
-      <li>ใช้ใน Safari เท่านั้น เปิดจากไอคอนเว็บแอปบนหน้าจอโฮม ตัวเล่นใช้บัญชี Premium ไม่ได้ · ถ้าอยากมีไอคอน: Safari › แชร์ › เพิ่มไปยังหน้าจอโฮม แล้วปิด <b>เปิดเป็นเว็บแอป</b></li>
+      <li>ใช้ใน Safari เท่านั้น เปิดจากไอคอนเว็บแอปบนหน้าจอโฮม YouTube จะใช้บัญชี Premium ของ Safari ไม่ได้ · ถ้าอยากมีไอคอน: Safari › แชร์ › เพิ่มไปยังหน้าจอโฮม แล้วปิด <b>เปิดเป็นเว็บแอป</b></li>
       <li>CarPlay: Apple ไม่ให้เว็บหรือ Safari ขึ้นบนจอรถ ภาพดูบน iPhone ส่วนเสียงออกลำโพงรถผ่าน CarPlay</li>
-      <li>คลิปหยุดเมื่อสลับไปแอปอื่น ล็อกจอ หรือเปิดหน้าค้นหา/ตั้งค่า กลับมาแล้วเล่นต่อเอง (นโยบายของ YouTube)</li>
-      <li>บางคลิปเจ้าของไม่ให้เล่นนอก YouTube · iPhone: บางครั้งต้องแตะที่วิดีโอเองครั้งแรก</li>
+      <li>เว็บเปิดแอปในมือถือให้เองได้แค่แอปที่อยู่ในรายการ (iPhone ไม่ให้เว็บอ่านว่าเครื่องมีแอปอะไรบ้าง) อยากได้แอปอื่นบอกได้</li>
       <li>เลือกคลิปให้เรียบร้อยก่อนออกรถ ผู้ขับไม่ควรดูวิดีโอขณะรถวิ่ง</li>
     </ul>
     <h3>ข้อมูลที่บันทึกไว้</h3>
+    <p class="note">แอปเก็บแค่รายการปุ่มที่คุณเลือกไว้ในเครื่องนี้ ไม่เก็บบัญชี ประวัติการดู หรือข้อมูลอื่น · YouTube และแอปอื่นใช้ตามข้อกำหนดของเจ้าของแอปนั้น</p>
     <button class="btn danger wide" id="btn-reset" data-act="reset"><svg><use href="#i-trash"/></svg><span class="lbl">ล้างข้อมูลทั้งหมดของแอป</span></button>
     <p class="note" id="app-version">CarScreen</p>
   </div>
@@ -178,8 +132,7 @@
 <noscript><div class="noscript">ต้องเปิด JavaScript เพื่อใช้ CarScreen</div></noscript>
 
 <script src="js/util.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/yt.js"></script>
+<script src="js/apps.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

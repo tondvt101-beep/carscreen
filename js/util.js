@@ -31,14 +31,12 @@
   /* ---------- ข้อมูลที่บันทึกใน localStorage ---------- */
   const KEY = 'carscreen.v1';
   const DEFAULTS = {
-    ytKey: '',            // กุญแจ YouTube Data API ของผู้ใช้ (เก็บในเครื่องนี้เท่านั้น)
-    ytHistory: [],        // คลิปที่ดูล่าสุด [{id, t, c, d}]
-    ytLast: null,         // คลิปล่าสุด + ตำแหน่งที่ดูถึง {id, t, c, d, pos}
-    ytQuota: null         // จำนวนครั้งที่ค้นวันนี้ {day (เวลาแปซิฟิก), n}
+    apps: null            // ปุ่มแอปที่ผู้ใช้เลือก (เรียงตามนี้) null = ปุ่มเริ่มต้นใน js/apps.js
   };
-  // ข้อมูลรุ่นเดิมที่ไม่ใช้แล้ว ลบทิ้งตอนโหลด: เครื่องเล่นวิดีโอ (ก่อน 1.1.0) + ปุ่มแอป (1.1.x) + แผนที่/โหมดจอ (1.x, เอาออกใน 2.0.0) + โหมดแอป YouTube (1.2.2)
+  // ข้อมูลรุ่นเดิมที่ไม่ใช้แล้ว ลบทิ้งตอนโหลด: เครื่องเล่นวิดีโอ (ก่อน 1.1.0) + แผนที่/โหมดจอ (1.x) + โหมดแอป YouTube (1.2.2)
+  // + ตัวเล่น YouTube ในแอป คลิปล่าสุด และกุญแจค้นหา (2.x, เอาออกใน 3.0.0)
   const PLAYER_KEYS = ['volume', 'muted', 'loop', 'current', 'streams', 'yt', 'recentFiles', 'playlists', 'positions'];
-  const OLD_KEYS = PLAYER_KEYS.concat(['apps', 'mode', 'main', 'splitRatio', 'splitSwap', 'small', 'theme', 'night', 'mapType', 'traffic', 'follow', 'camera', 'ytPlayIn']);
+  const OLD_KEYS = PLAYER_KEYS.concat(['mode', 'main', 'splitRatio', 'splitSwap', 'small', 'theme', 'night', 'mapType', 'traffic', 'follow', 'camera', 'ytPlayIn', 'ytKey', 'ytQuota', 'ytHistory', 'ytLast']);
 
   function loadState() {
     let saved = {};
@@ -47,8 +45,8 @@
     const oldPlayer = PLAYER_KEYS.some(k => k in saved);
     OLD_KEYS.forEach(k => { delete saved[k]; });
     const st = Object.assign({}, JSON.parse(JSON.stringify(DEFAULTS)), saved);
-    if (typeof st.ytKey !== 'string') st.ytKey = '';
-    if (!Array.isArray(st.ytHistory)) st.ytHistory = [];
+    try { localStorage.removeItem('carscreen.ytCache'); } catch (e) { /* ผลค้นหาเก่า (รุ่นที่ใช้กุญแจ) */ }
+    if (st.apps != null && !Array.isArray(st.apps)) st.apps = null;
     if (oldPlayer) {
       // รายชื่อช่อง .m3u ของรุ่นเดิมเก็บใน IndexedDB: ลบฐานข้อมูลนั้นทิ้ง
       try { window.indexedDB && indexedDB.deleteDatabase('carscreen'); } catch (e) { /* ไม่เป็นไร */ }

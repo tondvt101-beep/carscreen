@@ -1,7 +1,7 @@
 {
   "name": "CarScreen",
   "short_name": "CarScreen",
-  "description": "YouTube สำหรับใช้ในรถ เปิดใน Safari บน iPhone",
+  "description": "ปุ่มเปิดแอปสำหรับใช้ในรถ YouTube เปิดเป็นหน้าเว็บใน Safari บน iPhone",
   "lang": "th",
   "id": "./index.html",
   "start_url": "./index.html?source=pwa",
