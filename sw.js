@@ -4,7 +4,7 @@
  * ออนไลน์: ดึงไฟล์ใหม่จากเว็บทุกครั้ง (ถามเซิร์ฟเวอร์ว่าเปลี่ยนไหม ไม่ใช้สำเนาเก่าของเบราว์เซอร์) จึงอัปเดตทันทีที่ push
  * ไม่ยุ่งกับ Google Maps หรือ version.json (ปล่อยผ่านอินเทอร์เน็ตตามปกติ)
  */
-const CACHE = 'carscreen-v1.1.1';
+const CACHE = 'carscreen-v1.2.0';
 const SHELL = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ const SHELL = [
   './manifest.json',
   './js/util.js',
   './js/layout.js',
-  './js/apps.js',
+  './js/yt.js',
   './js/map.js',
   './js/app.js',
   './icons/icon-192.png',

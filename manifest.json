@@ -1,7 +1,7 @@
 {
   "name": "CarScreen",
   "short_name": "CarScreen",
-  "description": "แผนที่ Google Maps กับปุ่มเปิดแอปในมือถือ สำหรับใช้ในรถ",
+  "description": "แผนที่ Google Maps กับ YouTube เล่นในแอปเดียวกัน สำหรับใช้ในรถ",
   "lang": "th",
   "id": "./index.html",
   "start_url": "./index.html?source=pwa",

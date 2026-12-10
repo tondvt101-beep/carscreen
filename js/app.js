@@ -5,7 +5,7 @@
   'use strict';
   const CS = window.CS, st = CS.state;
   const A = CS.app = {};
-  const VERSION = '1.1.1';   // เปลี่ยนด้วย node tools/bump.js <รุ่น> (แก้ version.json + sw.js พร้อมกัน)
+  const VERSION = '1.2.0';   // เปลี่ยนด้วย node tools/bump.js <รุ่น> (แก้ version.json + sw.js พร้อมกัน)
 
   /* ---------- หน้าต่างเต็มจอ (sheet) — ปุ่มย้อนกลับของ Android ปิดได้ ---------- */
   let openSheetEl = null;
@@ -16,6 +16,7 @@
     el.hidden = false;
     CS.layout.closePops();
     CS.layout.hold('sheet', true);
+    CS.emit('sheet', true);
     if (fresh) { try { history.pushState({ carscreenSheet: 1 }, ''); } catch (e) { /* ไม่เป็นไร */ } }
   };
   A.closeSheet = function (fromPop) {
@@ -24,6 +25,7 @@
     openSheetEl.hidden = true;
     openSheetEl = null;
     CS.layout.hold('sheet', false);
+    CS.emit('sheet', false);
     if (!fromPop && history.state && history.state.carscreenSheet) { try { history.back(); } catch (e) { /* ไม่เป็นไร */ } }
   };
   window.addEventListener('popstate', () => { if (openSheetEl) A.closeSheet(true); });
@@ -117,7 +119,7 @@
       ['กันจอดับ', wake],
       ['GPS', ms.gpsError ? ms.gpsError : (ms.pos ? 'ได้ตำแหน่งแล้ว' : 'กำลังหาตำแหน่ง')],
       ['แผนที่', !ms.hasKey ? 'ยังไม่ได้ใส่ API key ใน config.js' : ms.failed ? 'API key ใช้ไม่ได้' : ms.ready ? 'พร้อม' : 'กำลังโหลด'],
-      ['ปุ่มแอป', { android: 'Android: เปิดแอปในเครื่อง ไม่มีแอปไปหน้า Play Store', ios: 'iPhone: เปิดแอปในเครื่อง', web: 'คอมพิวเตอร์: เปิดเว็บของแอปแทน' }[CS.apps.platform]],
+      ['YouTube', CS.yt.statusText()],
       ['ติดตั้งเป็นแอป', CS.isStandalone() ? 'เปิดจากหน้าจอหลักอยู่' : 'เปิดในเบราว์เซอร์'],
       ['อัปเดต', 'รุ่น ' + VERSION + (newVersion ? ' · มีรุ่นใหม่ ' + newVersion : '') + (lastCheckOk ? ' · ตรวจล่าสุด ' + new Date(lastCheckOk).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '')]
     ];
@@ -127,8 +129,14 @@
   /* ---------- ปุ่มทั้งหมด (ผูกครั้งเดียวที่ document) ---------- */
   const actions = {
     'close-sheet': () => A.closeSheet(),
-    'open-apps-edit': () => CS.apps.openEditor(),
-    'apps-default': () => CS.apps.resetDefault(),
+    'yt-open': () => CS.yt.open(),
+    'yt-history': () => CS.yt.showHistory(),
+    'yt-key-del': () => CS.yt.clearKey(),
+    'open-yt-settings': () => {
+      renderStatus(); CS.yt.refreshSettings(); A.openSheet(CS.$('#sheet-settings'));
+      const h = CS.$('#yt-settings'); if (h) h.scrollIntoView({ block: 'start' });
+      const d = CS.$('#sheet-settings .howto'); if (d) d.open = true;
+    },
     'check-update': () => A.checkUpdate(true),
     'do-update': () => A.applyUpdate(),
     'open-layers': el => openPop(CS.$('#pop-layers'), el),
@@ -143,7 +151,7 @@
     'night': () => CS.map.cycleNight(),
     'nav-app': () => CS.map.openNavApp(),
     'clear-route': () => CS.map.clearRoute(),
-    'open-settings': () => { renderStatus(); A.openSheet(CS.$('#sheet-settings')); },
+    'open-settings': () => { renderStatus(); CS.yt.refreshSettings(); A.openSheet(CS.$('#sheet-settings')); },
     'close-banner': () => { CS.$('#banner').hidden = true; CS.$('#banner-act').hidden = true; },
     'reset': el => {
       if (!el.classList.contains('armed')) {
@@ -175,7 +183,7 @@
 
   /* ---------- อัปเดตอัตโนมัติ ----------
    * แก้โค้ดในคอมแล้ว push ขึ้น GitHub Pages (ใส่เลขรุ่นใหม่ใน version.json) มือถือจะรู้เองภายใน ~2 นาที
-   * หรือทันทีที่กลับมาที่แอป ถ้าไม่ได้ใช้เส้นทางอยู่จะโหลดรุ่นใหม่เองเลย ถ้ากำลังใช้เส้นทาง/เปิดหน้าตั้งค่า ให้แตะเมื่อพร้อม */
+   * หรือทันทีที่กลับมาที่แอป ถ้าไม่ได้ใช้เส้นทาง/ดูคลิปอยู่จะโหลดรุ่นใหม่เองเลย ถ้ากำลังใช้อยู่/เปิดหน้าตั้งค่า ให้แตะเมื่อพร้อม */
   const CHECK_EVERY = 2 * 60 * 1000;
   let newVersion = null, lastCheck = 0, lastCheckOk = 0;
   const TRIED = 'carscreen.updateTried';
@@ -213,8 +221,8 @@
   }
   function updateFound(manual) {
     const ask = () => showBanner('มี CarScreen รุ่นใหม่ ' + newVersion + ' แตะ "อัปเดตเลย" เมื่อพร้อม', true);
-    // กำลังใช้เส้นทาง: ไม่โหลดใหม่เองเด็ดขาด (เส้นทางจะหาย) แม้กดตรวจเอง ให้แตะ "อัปเดตเลย" เมื่อพร้อม
-    if (routeActive() || (!manual && openSheetEl)) { ask(); return; }
+    // กำลังใช้เส้นทางหรือดูคลิป: ไม่โหลดใหม่เองเด็ดขาด (เส้นทาง/คลิปจะหาย) แม้กดตรวจเอง ให้แตะ "อัปเดตเลย" เมื่อพร้อม
+    if (routeActive() || CS.yt.isPlaying() || (!manual && openSheetEl)) { ask(); return; }
     if (manual) { A.applyUpdate(); return; }
     const t = readTries();
     if (!t || t.n >= MAX_TRIES) { ask(); return; }                 // ลองครบแล้ว หรือกันวนไม่ได้
@@ -230,7 +238,13 @@
       const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
       if (reg) await reg.update();
     } catch (e) { /* ไม่เป็นไร โหลดใหม่ได้อยู่ดี */ }
-    setTimeout(() => location.reload(), 1200);
+    setTimeout(() => {
+      if (marked && (routeActive() || CS.yt.isPlaying() || openSheetEl)) {
+        showBanner('มี CarScreen รุ่นใหม่ ' + newVersion + ' แตะ "อัปเดตเลย" เมื่อพร้อม', true);
+        return;
+      }
+      location.reload();
+    }, 1200);
   };
   setInterval(() => { if (document.visibilityState === 'visible') A.checkUpdate(false); }, CHECK_EVERY);
   document.addEventListener('visibilitychange', () => {
@@ -241,7 +255,7 @@
   function init() {
     CS.$('#app-version').textContent = 'CarScreen ' + VERSION;
     applyTheme();
-    CS.apps.init();
+    CS.yt.init();
     CS.layout.init();
     CS.map.init();
     updateFsBtn();

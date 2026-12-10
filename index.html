@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CarScreen">
-<meta name="description" content="แผนที่ Google Maps กับปุ่มเปิดแอปในมือถือ สำหรับใช้ในรถ">
+<meta name="description" content="แผนที่ Google Maps กับ YouTube เล่นในแอปเดียวกัน สำหรับใช้ในรถ">
 <title>CarScreen</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -29,9 +29,9 @@
     <symbol id="i-unfull" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-pip" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/></symbol>
     <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
-    <symbol id="i-m-apps" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><rect x="5" y="7" width="3" height="3" rx=".6"/><rect x="9.5" y="7" width="3" height="3" rx=".6"/><rect x="5" y="11.5" width="3" height="3" rx=".6"/><rect x="9.5" y="11.5" width="3" height="3" rx=".6"/></g><rect x="13.5" y="12.5" width="6" height="5" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-m-apps" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 7.5v6l5-3z" fill="currentColor"/><rect x="13.5" y="12.5" width="6" height="5" rx="1" fill="currentColor"/></symbol>
     <symbol id="i-m-map" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 6.8a2.7 2.7 0 0 1 2.7 2.7c0 2.1-2.7 4.8-2.7 4.8s-2.7-2.7-2.7-4.8A2.7 2.7 0 0 1 9 6.8z" fill="currentColor"/><rect x="13.5" y="12.5" width="6" height="5" rx="1" fill="currentColor"/></symbol>
-    <symbol id="i-m-split" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4v16" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><rect x="4.5" y="8.5" width="2.6" height="2.6" rx=".5"/><rect x="8" y="8.5" width="2.6" height="2.6" rx=".5"/><rect x="4.5" y="12" width="2.6" height="2.6" rx=".5"/><rect x="8" y="12" width="2.6" height="2.6" rx=".5"/></g><path d="M17 8.3a2.2 2.2 0 0 1 2.2 2.2c0 1.7-2.2 3.9-2.2 3.9s-2.2-2.2-2.2-3.9A2.2 2.2 0 0 1 17 8.3z" fill="currentColor"/></symbol>
+    <symbol id="i-m-split" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4v16" stroke="currentColor" stroke-width="2"/><path d="M5 9v6l5-3z" fill="currentColor"/><path d="M17 8.3a2.2 2.2 0 0 1 2.2 2.2c0 1.7-2.2 3.9-2.2 3.9s-2.2-2.2-2.2-3.9A2.2 2.2 0 0 1 17 8.3z" fill="currentColor"/></symbol>
     <symbol id="i-m-single" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="16" font-size="10" font-weight="800" text-anchor="middle" fill="currentColor" font-family="Arial, sans-serif">1</text></symbol>
     <symbol id="i-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/></g></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15.5" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></g></symbol>
@@ -48,6 +48,8 @@
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></g></symbol>
     <symbol id="i-update" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></g></symbol>
   </defs>
 </svg>
@@ -55,15 +57,26 @@
 <div id="inset-probe" aria-hidden="true"></div>
 
 <main id="stage">
-  <!-- จอปุ่มแอป: element นี้ไม่ถูกย้าย parent เลย เปลี่ยนแค่ตำแหน่ง/ขนาดด้วย CSS -->
-  <section id="apps-pane" class="pane is-small" aria-label="แอปในมือถือ">
-    <div class="apps-wrap">
-      <div id="apps-grid" class="apps-grid"></div>
-      <div id="apps-empty" class="apps-empty" hidden>ยังไม่มีปุ่มแอป</div>
-      <div class="apps-foot">
-        <button class="btn wide" data-act="open-apps-edit"><svg><use href="#i-edit"/></svg><span class="lbl">แก้ปุ่ม / เพิ่มแอป</span></button>
+  <!-- จอ YouTube: element นี้ไม่ถูกย้าย parent เลย (ตัวเล่นไม่โหลดใหม่) เปลี่ยนแค่ตำแหน่ง/ขนาดด้วย CSS
+       ชื่อภายในยังเป็น apps (apps-pane, data-pane="apps") ให้ค่าที่บันทึกไว้ในเครื่องใช้ต่อได้ -->
+  <section id="apps-pane" class="pane is-small" aria-label="YouTube">
+    <div class="yt-wrap">
+      <div id="yt-hint" class="yt-hint" hidden>แตะปุ่มเล่นบนวิดีโอ ▶</div>
+      <div class="yt-player-box">
+        <div id="yt-player"></div>
+        <div id="yt-idle" class="yt-idle">
+          <span class="yt-logo" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+          <span id="yt-idle-text" class="yt-idle-text">ค้นหาคลิปแล้วแตะเพื่อเล่น</span>
+          <div class="yt-idle-acts">
+            <button class="btn primary wide" type="button" data-act="yt-open"><svg><use href="#i-search"/></svg><span class="lbl">ค้นหาคลิป</span></button>
+            <button class="btn wide" id="yt-resume" type="button" hidden><svg><use href="#i-play"/></svg><span class="lbl">ดูต่อ</span></button>
+          </div>
+        </div>
+        <div id="yt-err" class="yt-err" hidden>
+          <span id="yt-err-text"></span>
+          <a id="yt-err-open" class="btn wide" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg><span class="lbl">เปิดคลิปนี้ในแอป YouTube</span></a>
+        </div>
       </div>
-      <p id="apps-hint" class="apps-hint"></p>
     </div>
     <div class="tap-layer" data-pane="apps"></div>
     <div class="small-ctl">
@@ -108,13 +121,14 @@
 <!-- แถบบน: โหมดจอ -->
 <header id="topbar" class="bar">
   <div class="group modes">
-    <button class="btn mode" data-mode="pip-map" aria-label="แผนที่เต็มจอ ปุ่มแอปจอเล็ก"><svg><use href="#i-m-map"/></svg><span class="lbl">แผนที่+แอป</span></button>
-    <button class="btn mode" data-mode="pip-apps" aria-label="ปุ่มแอปเต็มจอ แผนที่จอเล็ก"><svg><use href="#i-m-apps"/></svg><span class="lbl">แอป+แผนที่</span></button>
+    <button class="btn mode" data-mode="pip-map" aria-label="แผนที่เต็มจอ YouTube จอเล็ก"><svg><use href="#i-m-map"/></svg><span class="lbl">แผนที่+YouTube</span></button>
+    <button class="btn mode" data-mode="pip-apps" aria-label="YouTube เต็มจอ แผนที่จอเล็ก"><svg><use href="#i-m-apps"/></svg><span class="lbl">YouTube+แผนที่</span></button>
     <button class="btn mode" data-mode="split" aria-label="แบ่งครึ่งจอ"><svg><use href="#i-m-split"/></svg><span class="lbl">แบ่งครึ่ง</span></button>
     <button class="btn mode" data-mode="single" aria-label="จอเดียว"><svg><use href="#i-m-single"/></svg><span class="lbl">จอเดียว</span></button>
   </div>
   <div class="spacer"></div>
   <div class="group">
+    <button class="btn" data-act="yt-open" aria-label="ค้นหาคลิป YouTube"><svg><use href="#i-play"/></svg><span class="lbl">ค้นหาคลิป</span></button>
     <button class="btn" data-act="swap" aria-label="สลับจอ"><svg><use href="#i-swap"/></svg><span class="lbl">สลับจอ</span></button>
     <button class="btn" id="btn-restore" data-act="small-show" hidden><svg><use href="#i-pip"/></svg><span class="lbl">แสดงจอเล็ก</span></button>
     <button class="btn" id="btn-fs" data-act="fullscreen"><svg><use href="#i-full"/></svg><span class="lbl">เต็มจอ</span></button>
@@ -122,27 +136,23 @@
   </div>
 </header>
 
-<!-- หน้าแก้ปุ่ม / เพิ่มแอป -->
-<section id="sheet-apps" class="sheet" hidden aria-label="แก้ปุ่มแอป">
+<!-- หน้าค้นหาคลิป YouTube -->
+<section id="sheet-yt" class="sheet" hidden aria-label="ค้นหาคลิป YouTube">
   <div class="sheet-head">
-    <div class="sheet-title">แก้ปุ่ม / เพิ่มแอป</div>
+    <form id="yt-form" class="input-row grow" autocomplete="off" role="search">
+      <input class="input" id="yt-q" type="search" placeholder="ค้นหาใน YouTube" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="btn primary" type="submit" aria-label="ค้นหา"><svg><use href="#i-search"/></svg></button>
+    </form>
+    <button class="btn" type="button" data-act="yt-history" aria-label="ดูล่าสุด"><svg><use href="#i-history"/></svg><span class="lbl">ล่าสุด</span></button>
     <button class="btn" data-act="close-sheet" aria-label="ปิด"><svg><use href="#i-close"/></svg><span class="lbl">ปิด</span></button>
   </div>
   <div class="sheet-body">
-    <h3>ปุ่มบนจอ (เรียงตามนี้ · หน้าต่างเล็กแสดง 4 ปุ่มแรก)</h3>
-    <div id="apps-mine" class="list"></div>
-    <h3>เพิ่มแอป</h3>
-    <div id="apps-more" class="list"></div>
-    <h3>ใช้คู่กับแผนที่</h3>
-    <ul class="limits">
-      <li>แตะปุ่ม = เปิดแอปนั้นเต็มจอ ใช้งานเหมือนเปิดจากหน้าโฮมของมือถือ</li>
-      <li>แอปวิดีโอที่ทำภาพซ้อนได้ (เช่น YouTube): เปิดคลิปแล้วกลับหน้าโฮม แล้วเปิด CarScreen คลิปจะลอยเป็นหน้าต่างเล็กบนแผนที่ ลากย้ายมุมได้</li>
-      <li>YouTube ภาพซ้อนแบบฟรี (ไม่ต้อง Premium) ทยอยเปิดทั่วโลกตั้งแต่ 29 เม.ย. 2026 เฉพาะคลิปทั่วไป ไม่รวมคลิปเพลง บัญชีที่ยังไม่ได้ คลิปจะหยุดเมื่อออกจากแอป</li>
-      <li>แอปเพลง เช่น Spotify เล่นเสียงต่อเบื้องหลังเมื่อกลับมาที่ CarScreen</li>
-      <li>ถ้ากดแล้วไปหน้า Play Store หรือขึ้นว่าที่อยู่ไม่ถูกต้อง แปลว่าเครื่องยังไม่มีแอปนั้น กด "ติดตั้ง" ในรายการด้านบน</li>
-      <li>เลือกคลิปหรือเพลงให้เรียบร้อยก่อนออกรถ ผู้ขับไม่ควรดูวิดีโอขณะรถวิ่ง</li>
-    </ul>
-    <button class="btn wide" data-act="apps-default"><svg><use href="#i-update"/></svg><span class="lbl">คืนค่าปุ่มเริ่มต้น (YouTube, Netflix, Spotify, TikTok)</span></button>
+    <div id="yt-status" class="note"></div>
+    <div id="yt-nokey" class="yt-nokey" hidden>
+      <p>ค้นหาคลิปต้องใช้กุญแจ YouTube (ฟรี) ใส่ครั้งเดียวในหน้าตั้งค่า</p>
+      <button class="btn primary wide" type="button" data-act="open-yt-settings"><svg><use href="#i-settings"/></svg><span class="lbl">ไปใส่กุญแจ YouTube</span></button>
+    </div>
+    <div id="yt-list" class="yt-list"></div>
   </div>
 </section>
 
@@ -178,15 +188,37 @@
       <button class="btn" data-night-set="day">กลางวันตลอด</button>
       <button class="btn" data-night-set="night">กลางคืนตลอด</button>
     </div>
+    <h3 id="yt-settings">YouTube</h3>
+    <p class="note" id="yt-key-status"></p>
+    <form class="input-row" id="yt-key-form" autocomplete="off">
+      <input class="input" id="yt-key" type="text" placeholder="วางกุญแจ YouTube (ขึ้นต้นด้วย AIza)" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <button class="btn primary" type="submit"><span class="lbl big">บันทึก</span></button>
+    </form>
+    <button class="btn wide" id="yt-key-del" type="button" data-act="yt-key-del" hidden><svg><use href="#i-trash"/></svg><span class="lbl">ลบกุญแจออกจากเครื่องนี้</span></button>
+    <details class="howto">
+      <summary>วิธีสร้างกุญแจ YouTube (ฟรี ประมาณ 5 นาที)</summary>
+      <ol class="limits">
+        <li>เปิด <b>console.cloud.google.com</b> แล้วล็อกอินบัญชี Google ของคุณ (ทำในคอมจะง่ายกว่า)</li>
+        <li>สร้างโปรเจกต์ใหม่ ตั้งชื่อว่า CarScreen</li>
+        <li>ค้นหา <b>YouTube Data API v3</b> แล้วกด เปิดใช้ (Enable)</li>
+        <li>ไปที่ API และบริการ › ข้อมูลเข้าสู่ระบบ (Credentials) › สร้างข้อมูลเข้าสู่ระบบ › คีย์ API</li>
+        <li>แก้คีย์: ข้อจำกัดแอปพลิเคชัน = เว็บไซต์ ใส่ <code id="yt-site-rule"></code> และข้อจำกัด API = YouTube Data API v3 แล้วกดบันทึก</li>
+        <li>คัดลอกคีย์มาวางในช่องด้านบน แล้วกด บันทึก (แอปจะทดสอบให้ก่อนบันทึก)</li>
+      </ol>
+      <p class="note">ฟรี ค้นได้ประมาณ 100 ครั้งต่อวัน ไม่ต้องผูกบัตร ถ้า Google ขอบัตรหรือให้เปิดการเรียกเก็บเงิน ให้หยุดก่อน · กุญแจเก็บในมือถือเครื่องนี้เท่านั้น ไม่ขึ้นเว็บ (ใช้หลายเครื่องต้องใส่ทีละเครื่อง)</p>
+      <p class="note">ค้นหาและเล่นคลิปผ่านบริการ YouTube API ใช้งานตาม <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">ข้อกำหนดของ YouTube</a> และ <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัวของ Google</a> · ชื่อคลิปที่ค้นและที่ดูเก็บในเครื่องนี้เท่านั้น ผลค้นหาลบเองใน 6 ชั่วโมง รายการล่าสุดลบเองใน 30 วัน (ลบทั้งหมดได้ที่ปุ่มล้างข้อมูลด้านล่าง)</p>
+    </details>
     <h3>สถานะ</h3>
     <div id="status-list" class="status-list"></div>
     <h3>อัปเดต</h3>
-    <p class="note">แอปตรวจรุ่นใหม่บนเว็บทุก 2 นาทีและทุกครั้งที่กลับมาที่แอป ถ้าไม่ได้ใช้เส้นทางอยู่จะอัปเดตเองทันที ถ้ากำลังใช้เส้นทางจะขึ้นแถบให้แตะอัปเดตเมื่อพร้อม</p>
+    <p class="note">แอปตรวจรุ่นใหม่บนเว็บทุก 2 นาทีและทุกครั้งที่กลับมาที่แอป ถ้าไม่ได้ใช้เส้นทางหรือดูคลิปอยู่จะอัปเดตเองทันที ถ้ากำลังใช้อยู่จะขึ้นแถบให้แตะอัปเดตเมื่อพร้อม</p>
     <button class="btn wide" data-act="check-update"><svg><use href="#i-update"/></svg><span class="lbl">ตรวจอัปเดตตอนนี้</span></button>
     <h3>ข้อจำกัดที่ควรรู้</h3>
     <ul class="limits">
-      <li>ปุ่มแอปเปิดแอปจริงแบบเต็มจอ เว็บแอปฝังหน้าจอของแอปอื่นไว้ข้างแผนที่ไม่ได้ (ข้อจำกัดของ Android และ iPhone)</li>
-      <li>ภาพซ้อน (ลอยบนแผนที่) ขึ้นอยู่กับแต่ละแอปและบัญชีของผู้ใช้</li>
+      <li>เล่นในแอปได้เฉพาะ YouTube (Netflix, Spotify, TikTok ไม่อนุญาตให้ฝังในเว็บอื่น)</li>
+      <li>บางคลิปเจ้าของไม่ให้เล่นนอก YouTube จะมีปุ่มเปิดคลิปนั้นในแอป YouTube แทน</li>
+      <li>iPhone: บางครั้งต้องแตะที่วิดีโอเองครั้งแรก · คลิปหยุดเมื่อซ่อนจอ YouTube หรือออกจากแอป (นโยบายของ YouTube)</li>
+      <li>เลือกคลิปให้เรียบร้อยก่อนออกรถ ผู้ขับไม่ควรดูวิดีโอขณะรถวิ่ง</li>
       <li>GPS ติดตั้งแอป และกันจอดับ ใช้ได้เฉพาะเมื่อเปิดผ่าน HTTPS</li>
       <li>iPhone: กดเต็มจอทั้งหน้าไม่ได้ ให้ "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดจากไอคอน</li>
       <li>เส้นทางในแอปเป็นภาพรวม ระยะทาง และเวลาโดยประมาณ การนำทางพร้อมเสียงให้กดปุ่มเปิดแอป Google Maps</li>
@@ -218,7 +250,7 @@
 <script src="config.js"></script>
 <script src="js/util.js"></script>
 <script src="js/layout.js"></script>
-<script src="js/apps.js"></script>
+<script src="js/yt.js"></script>
 <script src="js/map.js"></script>
 <script src="js/app.js"></script>
 </body>

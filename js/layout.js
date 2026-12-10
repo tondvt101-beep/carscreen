@@ -1,6 +1,6 @@
 /*
  * CarScreen — โหมดหน้าจอ, หน้าต่างเล็ก, เส้นแบ่งจอ, แถบควบคุมซ่อนเอง
- * กฎสำคัญ: จอปุ่มแอปและจอแผนที่ไม่ถูกย้าย parent เลย เปลี่ยนแค่ตำแหน่ง/ขนาดด้วย CSS
+ * กฎสำคัญ: จอ YouTube และจอแผนที่ไม่ถูกย้าย parent เลย เปลี่ยนแค่ตำแหน่ง/ขนาดด้วย CSS (คลิปเล่นต่อ ไม่โหลดใหม่)
  * (ถ้าย้ายแผนที่ไปอยู่ใต้ parent ใหม่ มันจะโหลดใหม่)
  */
 (function () {
@@ -12,6 +12,8 @@
   const SIZES = [0.25, 0.35, 0.45];   // เล็ก / กลาง / ใหญ่ (สัดส่วนของด้านยาวของจอ = ความกว้างเมื่อแนวนอน)
   const MIN = 200;                    // ขนาดขั้นต่ำของจอเล็ก
   const MARGIN = 12;
+  const STRIP = 48;                   // แถบจับของจอ YouTube เล็ก (อยู่นอกตัววิดีโอ ข้อกำหนด YouTube ห้ามมีอะไรทับตัวเล่น)
+  const YT_PAD_TOP = 100, YT_PAD_SIDE = 16, YT_PAD_BOTTOM = 14;   // ตรงกับ .yt-wrap ใน style.css
 
   const L = CS.layout = {};
   let roles = { apps: 'small', map: 'main' };
@@ -27,21 +29,31 @@
   }
 
   /* กรอบของหน้าต่างเล็ก: 16:9 แต่ไม่ต่ำกว่า 200×200 */
-  function smallRect(w, h) {
+  /* มุมจริงของหน้าต่างเล็ก: จอ YouTube อยู่มุมล่างเท่านั้น (มุมบนจะโดนแถบบน กล่องความเร็ว และข้อความแจ้งเตือนทับวิดีโอ) */
+  function cornerOf(name) { const c = st.small.corner || 'br'; return name === 'apps' ? 'b' + (c[1] || 'r') : c; }
+
+  function smallRect(w, h, name) {
     const long = Math.max(w, h);
     const maxW = w - 2 * MARGIN - insets.l - insets.r;
     const maxH = h - 2 * MARGIN - insets.t - insets.b;
+    const strip = name === 'apps' ? STRIP : 0;      // จอ YouTube: วิดีโอไม่เล็กกว่า 200×200 + แถบจับ
     let bw = Math.max(MIN, Math.round(long * (SIZES[st.small.size] || 0.35)));
     bw = Math.min(bw, Math.max(MIN, maxW));
-    let bh = Math.max(MIN, Math.round(bw * 9 / 16));
-    bh = Math.min(bh, Math.max(MIN, maxH));
-    const c = st.small.corner || 'br';
+    let bh = Math.max(MIN, Math.round(bw * 9 / 16)) + strip;
+    bh = Math.min(bh, Math.max(MIN + strip, maxH));
+    const c = cornerOf(name);
     const x = c[1] === 'l' ? MARGIN + insets.l : w - bw - MARGIN - insets.r;
     const y = c[0] === 't' ? MARGIN + insets.t : h - bh - MARGIN - insets.b;
     return { x, y, w: bw, h: bh };
   }
 
   function minRatio(total) { return Math.min(0.45, Math.max(0.2, MIN / Math.max(total, 1))); }
+  /* แบ่งครึ่ง: จอ YouTube ต้องเหลือที่ให้วิดีโออย่างน้อย 200×200 หลังหักขอบ (ข้อกำหนดขนาดตัวเล่นของ YouTube) */
+  function ytNeed(portrait, appsFirst) {
+    if (!portrait) return MIN + 2 * YT_PAD_SIDE + insets.l + insets.r + 4;
+    const top = appsFirst ? YT_PAD_TOP + insets.t : 12;
+    return MIN + top + YT_PAD_BOTTOM + insets.b + 4;
+  }
 
   function place(el, r) {
     el.style.left = r.x + 'px'; el.style.top = r.y + 'px';
@@ -69,8 +81,10 @@
 
     if (st.mode === 'split') {
       const total = portrait ? h : w;
-      const lo = minRatio(total);
-      st.splitRatio = Math.min(1 - lo, Math.max(lo, st.splitRatio || 0.5));
+      const appsFirst = !st.splitSwap;
+      const loMap = minRatio(total), loApps = Math.min(0.6, ytNeed(portrait, appsFirst) / Math.max(total, 1));
+      const loFirst = appsFirst ? loApps : loMap, loSecond = appsFirst ? loMap : loApps;
+      st.splitRatio = Math.min(1 - loSecond, Math.max(loFirst, st.splitRatio || 0.5));
       const cut = Math.round(total * st.splitRatio);
       const first = portrait ? { x: 0, y: 0, w, h: cut } : { x: 0, y: 0, w: cut, h };
       const second = portrait ? { x: 0, y: cut, w, h: h - cut } : { x: cut, y: 0, w: w - cut, h };
@@ -88,7 +102,7 @@
       rects[main] = full;
       r[main] = 'main';
       if (st.small.hidden) { rects[other] = full; r[other] = 'hidden'; }
-      else { rects[other] = smallRect(w, h); r[other] = 'small'; }
+      else { rects[other] = smallRect(w, h, other); r[other] = 'small'; }
     }
 
     ['apps', 'map'].forEach(n => {
@@ -96,15 +110,29 @@
       place(panes[n], rects[n]);
       // ปุ่มของหน้าต่างเล็กอยู่ฝั่งที่ห่างจากขอบจอ
       const ctl = panes[n].querySelector('.small-ctl');
-      const top = (st.small.corner || 'br')[0] === 'b';
+      const top = cornerOf(n)[0] === 'b';
       ctl.classList.toggle('at-top', top);
       ctl.classList.toggle('at-bottom', !top);
     });
 
-    // ความเร็วอยู่มุมซ้ายบน ถ้าหน้าต่างเล็กไปอยู่มุมนั้นให้ย้ายไปขวา
-    const smallAtTL = st.mode === 'pip' && !st.small.hidden && st.small.corner === 'tl';
-    CS.$('#speed').classList.toggle('right', smallAtTL);
-    // ปุ่มแอปอยู่มุมซ้ายบน (จอหลัก หรือฝั่งซ้าย/บนของแบ่งครึ่ง): ตอนแถบบนแสดง ซ่อนความเร็วไว้ใต้แถบ ไม่ให้บังปุ่มแถวแรก
+    // ความเร็วอยู่มุมซ้ายบน ถ้าหน้าต่างเล็กไปอยู่มุมนั้น (หรือจอ YouTube เล็กมุมซ้ายล่างที่สูงถึงกล่องความเร็ว) ให้ย้ายไปขวา
+    const smallName = st.mode === 'pip' && !st.small.hidden ? other : null;
+    const sc = smallName ? cornerOf(smallName) : '';
+    CS.$('#speed').classList.toggle('right', sc === 'tl' || (smallName === 'apps' && sc === 'bl'));
+    // จอ YouTube หลัก + แผนที่เล็ก: วิดีโอหลบให้แผนที่ลอยข้าง ๆ ไม่ทับตัววิดีโอ (ข้อกำหนด YouTube ห้ามมีอะไรทับตัวเล่น)
+    const av = { t: 0, r: 0, b: 0, l: 0 };
+    if (r.apps === 'main' && r.map === 'small') {
+      const m = rects.map, gap = 10;
+      if (portrait) { if (m.y + m.h / 2 < h / 2) av.t = m.y + m.h + gap; else av.b = h - m.y + gap; }
+      else if (m.x + m.w / 2 < w / 2) av.l = m.x + m.w + gap;
+      else av.r = w - m.x + gap;
+    }
+    Object.keys(av).forEach(k => panes.apps.style.setProperty('--av-' + k, av[k] + 'px'));
+    // จอ YouTube ไม่ได้ชิดขอบบนจอ (แบ่งครึ่งแนวตั้ง อยู่ล่าง): ไม่ต้องเว้นที่ให้แถบบน
+    panes.apps.classList.toggle('below-top', r.apps === 'split' && rects.apps.y > 0);
+    // แถบจับของจอ YouTube เล็กอยู่ฝั่งที่ห่างจากขอบจอ
+    panes.apps.classList.toggle('strip-bottom', cornerOf('apps')[0] === 't');
+    // จอ YouTube อยู่มุมซ้ายบน (จอหลัก หรือฝั่งซ้าย/บนของแบ่งครึ่ง): ตอนแถบบนแสดง ซ่อนความเร็วไว้ใต้แถบ
     document.body.classList.toggle('apps-tl', r.apps === 'main' || (r.apps === 'split' && !st.splitSwap));
 
     updateButtons();
@@ -114,6 +142,7 @@
 
   L.roles = () => Object.assign({}, roles);
   L.isVisible = name => roles[name] !== 'hidden';
+  L.role = name => roles[name];
 
   /* ---------- เปลี่ยนโหมด ---------- */
   L.setMode = function (m) {
@@ -215,11 +244,6 @@
       if (e.type === 'pointercancel') return;
       const now = Date.now();
       if (s.small) {
-        // จอเล็กของปุ่มแอป: แตะโดนไอคอน = เปิดแอปนั้นทันที (ยังอยู่ในจังหวะแตะของผู้ใช้ เบราว์เซอร์จึงยอมเปิดแอป)
-        if (name === 'apps') {
-          const hit = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.closest && el.closest('.app-btn'));
-          if (hit) { clearTimeout(tapTimer); lastTap = 0; hit.closest('.app-btn').click(); return; }
-        }
         if (now - lastTap < 350 && lastTapPane === name) { clearTimeout(tapTimer); lastTap = 0; L.swapFromSmall(name); return; }
         lastTap = now; lastTapPane = name;
         // รอให้พ้นช่วงแตะสองครั้งก่อนแสดงแถบ กันแถบบนเลื่อนลงมาบังจุดที่นิ้วจะแตะครั้งที่สอง
@@ -238,7 +262,7 @@
     st.main = name;
     st.mode = 'pip';
     CS.save(); L.apply();
-    CS.toast(name === 'apps' ? 'สลับปุ่มแอปเป็นจอหลัก' : 'สลับแผนที่เป็นจอหลัก', 'info', 1800);
+    CS.toast(name === 'apps' ? 'สลับ YouTube เป็นจอหลัก' : 'สลับแผนที่เป็นจอหลัก', 'info', 1800);
   };
 
   /* ---------- ลากเส้นแบ่งจอ ---------- */

@@ -1,5 +1,6 @@
 /* CarScreen — สไตล์ทั้งหมด (ธีมมืดเป็นค่าเริ่มต้น) */
 :root {
+  --strip: 48px;
   --bg: #0b0f14;
   --panel: #151c26;
   --panel2: #1f2a37;
@@ -55,7 +56,7 @@ svg { flex: 0 0 auto; }
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 
-/* ---------- เวที: จอปุ่มแอป + จอแผนที่ ---------- */
+/* ---------- เวที: จอ YouTube + จอแผนที่ ---------- */
 #stage { position: fixed; inset: 0; background: #000; overflow: hidden; }
 .pane {
   position: absolute; left: 0; top: 0; width: 100%; height: 100%;
@@ -108,45 +109,87 @@ body:not(.bars) .small-ctl .btn { pointer-events: none; }
 .pane.is-small .pm-sub { font-size: 12px; }
 .pane.is-small .pm-sub ul, .pane.is-small .pm-actions { display: none; }
 
-/* ---------- จอปุ่มแอป ---------- */
-#apps-pane { background: radial-gradient(circle at 50% 30%, #1c2836 0%, #0b0f14 75%); }
-:root[data-theme="light"] #apps-pane { background: var(--bg); }
-.apps-wrap {
-  position: absolute; inset: 0; z-index: 2; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  display: flex; flex-direction: column; align-items: center; gap: 18px;
-  padding: calc(env(safe-area-inset-top, 0px) + 100px) calc(env(safe-area-inset-right, 0px) + 20px) calc(env(safe-area-inset-bottom, 0px) + 24px) calc(env(safe-area-inset-left, 0px) + 20px);
+/* ---------- จอ YouTube ---------- */
+#apps-pane { background: #0b0f14; color: #eef3f8; }
+:root[data-theme="light"] #apps-pane { background: var(--bg); color: var(--text); }
+.yt-wrap {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column;
+  /* --av-* = ที่ที่หน้าต่างแผนที่เล็กลอยอยู่ (layout.js) วิดีโอหลบออก ไม่ให้แผนที่ทับ */
+  padding: max(calc(env(safe-area-inset-top, 0px) + 100px), var(--av-t, 0px)) max(calc(env(safe-area-inset-right, 0px) + 16px), var(--av-r, 0px)) max(calc(env(safe-area-inset-bottom, 0px) + 14px), var(--av-b, 0px)) max(calc(env(safe-area-inset-left, 0px) + 16px), var(--av-l, 0px));
 }
-.apps-grid { width: 100%; max-width: 920px; display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 16px; }
-.app-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  min-height: 140px; padding: 14px 8px; border-radius: 22px;
-  background: rgba(255, 255, 255, .07); color: #eef3f8; text-decoration: none;
-  -webkit-touch-callout: none; -webkit-user-drag: none; transition: transform .08s, background .15s;
+.yt-player-box { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; background: #000; border-radius: 14px; overflow: hidden; }
+#yt-player { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.yt-idle {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 14px; text-align: center; background: #10161e; color: #dfe7ef;
 }
-.app-btn:active { transform: scale(.95); background: rgba(255, 255, 255, .14); }
-:root[data-theme="light"] .app-btn { background: var(--panel); color: var(--text); box-shadow: 0 2px 10px rgba(20, 30, 45, .12); }
-.app-ic {
-  width: 78px; height: 78px; border-radius: 20px; flex: 0 0 auto;
-  display: grid; place-items: center; font: 800 34px/1 Arial, "Helvetica Neue", sans-serif;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .4); border: 1px solid rgba(255, 255, 255, .12);
+.yt-logo { width: 72px; height: 50px; border-radius: 14px; background: #ff0000; color: #fff; display: grid; place-items: center; flex: 0 0 auto; }
+.yt-logo svg { width: 28px; height: 28px; }
+.yt-idle-acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.yt-idle-text { font-size: 18px; line-height: 1.4; max-width: 92%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* บอกให้แตะเล่น: อยู่เหนือตัวเล่น ไม่ทับวิดีโอ */
+.yt-hint {
+  flex: 0 0 auto; align-self: center; margin-bottom: 8px;
+  padding: 6px 16px; border-radius: 999px; background: #ff3b3b; color: #fff; font-size: 16px; font-weight: 600; white-space: nowrap;
 }
-.app-name { font-size: 19px; font-weight: 600; text-align: center; line-height: 1.2; }
-.apps-empty { font-size: 20px; color: #b9c6d4; }
-.apps-foot { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-.apps-hint { max-width: 780px; margin: 0; text-align: center; font-size: 16px; line-height: 1.55; color: #b9c6d4; }
-:root[data-theme="light"] .apps-hint, :root[data-theme="light"] .apps-empty { color: var(--muted); }
-/* จอเล็ก: เหลือแต่ไอคอน แตะไอคอน = เปิดแอป ลากที่อื่น = ย้ายมุม */
-.pane.is-small .apps-wrap { padding: 10px; justify-content: center; overflow: hidden; gap: 0; }
-.pane.is-small .apps-grid { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
-.pane.is-small .app-btn { min-height: 0; padding: 4px 2px; gap: 4px; background: none; box-shadow: none; }
-.pane.is-small .app-ic { width: 50px; height: 50px; border-radius: 15px; font-size: 24px; }
-.pane.is-small .app-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.pane.is-small .apps-foot, .pane.is-small .apps-hint, .pane.is-small .apps-empty { display: none; }
-/* หน้าต่างเล็กแสดง 4 ปุ่มแรกเท่านั้น (ที่เหลือดูในจอใหญ่: แตะสองครั้งที่ว่าง หรือปุ่มสลับจอ) */
-.pane.is-small .app-btn:nth-child(n+5) { display: none; }
-/* ไอคอนอยู่ฝั่งตรงข้ามกับปุ่ม ⤢ ✕ ของหน้าต่างเล็ก ไม่ให้ปุ่มบังไอคอน (แตะพลาด) */
-.pane.is-small:has(.small-ctl.at-top) .apps-wrap { justify-content: flex-end; padding-bottom: 12px; }
-.pane.is-small:has(.small-ctl.at-bottom) .apps-wrap { justify-content: flex-start; padding-top: 12px; }
+.yt-err {
+  position: absolute; inset: 0; z-index: 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 16px; text-align: center; background: rgba(10, 14, 20, .94); color: #fff; font-size: 17px; line-height: 1.45;
+}
+.yt-nokey { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.yt-nokey { margin-bottom: 14px; }
+.yt-nokey p { margin: 0; font-size: 17px; line-height: 1.45; }
+#sheet-yt .sheet-head .btn[type="submit"] { min-width: 64px; }
+.yt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; }
+.yt-item {
+  display: flex; gap: 12px; align-items: flex-start; width: 100%; min-width: 0;
+  padding: 8px; border: 2px solid transparent; border-radius: 14px; background: var(--panel); color: inherit;
+  text-align: left; font: inherit; cursor: pointer;
+}
+.yt-item:active { transform: scale(.98); }
+.yt-item.on { border-color: #ff5a5a; }
+.yt-th { position: relative; flex: 0 0 auto; width: 160px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #222; }
+.yt-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yt-dur { position: absolute; right: 4px; bottom: 4px; padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, .82); color: #fff; font-size: 12px; font-weight: 600; }
+.yt-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.yt-t { font-size: 18px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.yt-c { font-size: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* จอเล็ก: เห็นแค่วิดีโอ */
+.pane.is-small .yt-wrap { padding: 0; gap: 0; }
+.pane.is-small .yt-player-box { border-radius: 0; }
+.pane.is-small .yt-logo { width: 52px; height: 36px; border-radius: 10px; }
+.pane.is-small .yt-logo svg { width: 20px; height: 20px; }
+.pane.is-small .yt-idle { gap: 6px; padding: 10px; }
+.pane.is-small .yt-idle-text { font-size: 13px; }
+.pane.is-small .yt-idle .btn, .pane.is-small .yt-err .btn, .pane.is-small .yt-hint { display: none; }
+.pane.is-small .yt-err { font-size: 13px; }
+.pane.below-top .yt-wrap { padding-top: 12px; }
+
+/* จอ YouTube เล็ก: แถบจับลากแยกจากวิดีโอ (ข้อกำหนด YouTube ห้ามมีอะไรทับตัวเล่น) แตะวิดีโอเพื่อหยุด/เล่นได้ตรง ๆ
+   ลากแถบ = ย้ายมุม · แตะสองครั้งที่แถบ = ขยายเป็นจอหลัก */
+#apps-pane.is-small .yt-wrap { top: var(--strip); }
+#apps-pane.is-small.strip-bottom .yt-wrap { top: 0; bottom: var(--strip); }
+#apps-pane.is-small .tap-layer { bottom: auto; height: var(--strip); }
+#apps-pane.is-small.strip-bottom .tap-layer { top: auto; bottom: 0; }
+#apps-pane .small-ctl { height: var(--strip); padding: 4px 6px; align-items: center; background: #0b0f14; }
+#apps-pane .small-ctl::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 6px; margin: -3px 0 0 -22px;
+  border-radius: 3px; background: rgba(255, 255, 255, .4); pointer-events: none;
+}
+#apps-pane .small-ctl .btn { --btn: 40px; min-width: 40px; width: 40px; padding: 0; border-radius: 10px; background: #1d2733; }
+#apps-pane .small-ctl .btn svg { width: 22px; height: 22px; }
+body:not(.bars) #apps-pane .small-ctl { opacity: 1; }
+body:not(.bars) #apps-pane .small-ctl .btn { pointer-events: auto; }
+
+/* หน้าตั้งค่า: วิธีสร้างกุญแจ */
+.howto { margin: 4px 0 12px; }
+.howto summary { font-size: 18px; color: var(--accent); cursor: pointer; padding: 10px 0; }
+.howto code { -webkit-user-select: text; user-select: text; background: var(--panel2); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+.note.ok { color: var(--ok, #5fd38d); }
 
 /* เส้นแบ่งจอ */
 #divider { position: absolute; z-index: 25; touch-action: none; display: flex; align-items: center; justify-content: center; }
@@ -286,9 +329,6 @@ body:not(.bars) .map-tools:has(#btn-follow.attention) .btn:not(#btn-follow) { vi
   display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 6px 8px 6px 14px;
   border-radius: 16px; background: var(--panel); cursor: pointer; border: 2px solid transparent;
 }
-.app-row { cursor: default; }
-.row .ic.app-ic { width: 46px; height: 46px; border-radius: 12px; font-size: 20px; box-shadow: none; }
-.store-link { color: var(--accent); text-decoration: underline; }
 .btn.wide .lbl { white-space: normal; text-align: left; }
 .row .ic { width: 40px; height: 40px; border-radius: 10px; flex: 0 0 auto; display: grid; place-items: center; background: var(--panel2); overflow: hidden; }
 .row .ic img { width: 100%; height: 100%; object-fit: contain; }
@@ -351,13 +391,12 @@ body.bars #toasts { top: calc(var(--topbar-h) + 10px); }
   .btn.mode { min-width: 72px; }
   .btn.mode .lbl, #topbar .group:last-child .lbl { display: none; }
   #route-card .btn.primary .lbl { display: none; }
-  .apps-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; }
-  .app-btn { min-height: 120px; }
-  .app-ic { width: 66px; height: 66px; font-size: 29px; }
-  .app-name { font-size: 16px; }
+  .yt-list { grid-template-columns: 1fr; }
+  .yt-th { width: 128px; }
+  .yt-t { font-size: 16px; }
 }
 @media (max-height: 420px) {
-  .apps-wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 86px); }
+  .yt-wrap { padding-top: max(calc(env(safe-area-inset-top, 0px) + 96px), var(--av-t, 0px)); }   /* ต่ำกว่ากล่องความเร็ว */
   .speed-num { font-size: 38px; }
   .map-tools .btn .lbl { display: none; }
   .map-tools .btn { min-width: 64px; }

@@ -41,9 +41,9 @@
   const KEY = 'carscreen.v1';
   const DEFAULTS = {
     mode: 'pip',          // pip | split | single
-    main: 'map',          // จอหลักในโหมด pip / single: apps | map (ขับรถ: แผนที่เป็นจอหลัก)
+    main: 'map',          // จอหลักในโหมด pip / single: apps (= จอ YouTube ชื่อภายในเดิม) | map
     splitRatio: 0.5,      // สัดส่วนจอซ้าย (หรือบนเมื่อแนวตั้ง)
-    splitSwap: false,     // false = ปุ่มแอปซ้าย/บน
+    splitSwap: false,     // false = YouTube ซ้าย/บน
     small: { corner: 'br', size: 1, hidden: false },  // มุม tl tr bl br, ขนาด 0 1 2 = เล็ก กลาง ใหญ่
     theme: 'dark',
     night: 'auto',        // auto | day | night
@@ -51,27 +51,32 @@
     traffic: false,
     follow: true,
     camera: null,         // {lat, lng, zoom}
-    apps: null            // รหัสแอปบนปุ่ม เรียงตามลำดับ (null = ใช้ชุดเริ่มต้นใน apps.js)
+    ytKey: '',            // กุญแจ YouTube Data API ของผู้ใช้ (เก็บในเครื่องนี้เท่านั้น)
+    ytHistory: [],        // คลิปที่ดูล่าสุด [{id, t, c, d}]
+    ytLast: null,         // คลิปล่าสุด + ตำแหน่งที่ดูถึง {id, t, c, d, pos}
+    ytQuota: null         // จำนวนครั้งที่ค้นวันนี้ {day (เวลาแปซิฟิก), n}
   };
-  // ข้อมูลของเครื่องเล่นวิดีโอเดิม (ก่อน 1.1.0) ที่ไม่ใช้แล้ว ลบทิ้งตอนโหลด
-  const OLD_KEYS = ['volume', 'muted', 'loop', 'current', 'streams', 'yt', 'recentFiles', 'playlists', 'positions'];
+  // ข้อมูลรุ่นเดิมที่ไม่ใช้แล้ว ลบทิ้งตอนโหลด: เครื่องเล่นวิดีโอ (ก่อน 1.1.0) + ปุ่มแอป (1.1.x)
+  const OLD_KEYS = ['volume', 'muted', 'loop', 'current', 'streams', 'yt', 'recentFiles', 'playlists', 'positions', 'apps'];
 
   function loadState() {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
     const old = OLD_KEYS.some(k => k in saved);
+    const oldPlayer = OLD_KEYS.some(k => k !== 'apps' && k in saved);
     OLD_KEYS.forEach(k => { delete saved[k]; });
     if (saved.main === 'video') saved.main = 'map';           // เดิมวิดีโอเป็นจอหลัก → ให้แผนที่เป็นจอหลัก
     const st = Object.assign({}, JSON.parse(JSON.stringify(DEFAULTS)), saved);
     st.small = Object.assign({}, DEFAULTS.small, saved.small || {});
-    if (!Array.isArray(st.apps)) st.apps = null;
+    if (typeof st.ytKey !== 'string') st.ytKey = '';
+    if (!Array.isArray(st.ytHistory)) st.ytHistory = [];
     if (!['pip', 'split', 'single'].includes(st.mode)) st.mode = 'pip';
     if (!['apps', 'map'].includes(st.main)) st.main = 'map';
-    if (old) {
+    if (oldPlayer) {
       // รายชื่อช่อง .m3u ของรุ่นเดิมเก็บใน IndexedDB: ลบฐานข้อมูลนั้นทิ้ง
       try { window.indexedDB && indexedDB.deleteDatabase('carscreen'); } catch (e) { /* ไม่เป็นไร */ }
-      setTimeout(() => writeNow(), 0);
     }
+    if (old) setTimeout(() => writeNow(), 0);
     return st;
   }
   CS.state = loadState();
@@ -83,7 +88,7 @@
   }
   CS.save = CS.debounce(writeNow, 250);
   CS.saveNow = writeNow;
-  CS.resetAll = () => { try { localStorage.removeItem(KEY); } catch (e) { /* ไม่เป็นไร */ } };
+  CS.resetAll = () => { try { localStorage.removeItem(KEY); localStorage.removeItem('carscreen.ytCache'); } catch (e) { /* ไม่เป็นไร */ } };
 
   /* ---------- เวลาพระอาทิตย์ขึ้น/ตก (สูตรดาราศาสตร์มาตรฐาน แบบเดียวกับ NOAA/SunCalc) ---------- */
   CS.sunTimes = (date, lat, lng) => {
